@@ -15,9 +15,12 @@
 
 
 using System;
-using System.IO.Packaging;
+using System.Diagnostics;
 using System.IO;
+using System.IO.Compression;
+using System.IO.Packaging;
 using System.Linq;
+using System.Reflection;
 
 namespace Xceed.Document.NET
 {
@@ -91,33 +94,35 @@ namespace Xceed.Document.NET
 
     public void Remove()
     {
-      // No more of this image in the Document.
-      if( !_document.Pictures.Any( picture => picture.Id == this.Id ) )
+      if( _document.Pictures.Any( picture => picture.Id == this.Id ) )
+        return;
+
+      // Relationship first — this is what determines document validity,
+      // and it can never fail because of an open ZIP entry.
+      if( _document.PackagePart != null && _document.PackagePart.RelationshipExists( _id ) )
       {
-        if( _pr.Package != null )
+        _document.PackagePart.DeleteRelationship( _id );
+
+      }
+
+      if( _pr.Package != null )
+      {
+        var uri = PackUriHelper.ResolvePartUri( _pr.SourceUri, _pr.TargetUri );
+        if( _pr.Package.PartExists( uri ) )
         {
-          var uriString = _pr.TargetUri.OriginalString;
-          if( !uriString.StartsWith( "/" ) )
+          try
           {
-            uriString = "/" + uriString;
+            _pr.Package.DeletePart( uri );
           }
-          if( !uriString.StartsWith( "/word/" ) )
+          catch( IOException )
           {
-            uriString = "/word" + uriString;
+            // Entry still held open elsewhere. An orphaned media part is legal
+            // OOXML — Word ignores it and drops it on next save. Better than
+            // aborting the caller's operation mid-edit.
           }
-
-          var uri = new Uri( uriString, UriKind.Relative );
-
-          _pr.Package.DeletePart( uri );
-        }
-
-        if( _document.PackagePart != null )
-        {
-          _document.PackagePart.DeleteRelationship( _id );
         }
       }
     }
-
     #endregion
   }
 }

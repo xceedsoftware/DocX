@@ -55,6 +55,7 @@ namespace Xceed.Words.NET.Examples
       ParagraphSample.TextActions();
       ParagraphSample.Heading();
       ParagraphSample.AddObjectsFromOtherDocument();
+      ParagraphSample.MergeParagraphs();
 
       //Document
       DocumentSample.AddCustomProperties();
@@ -72,6 +73,11 @@ namespace Xceed.Words.NET.Examples
       DocumentSample.AddRtfFromFile();
       DocumentSample.InsertDocument();
       DocumentSample.ReplaceTextWithHtml();
+      DocumentSample.InsertParagraphsFromOtherDoc();
+      DocumentSample.InsertContentsFromOtherDocument();
+      DocumentSample.MergeDocumentsWithTableOfContents();
+      DocumentSample.ReplaceTextAcrossParagraphs();
+      DocumentSample.EnableTrackChanges();
 
       //Images
       ImageSample.AddPicture();
@@ -108,9 +114,12 @@ namespace Xceed.Words.NET.Examples
       //Section
       SectionSample.InsertSections();
       SectionSample.SetPageOrientations();
+      SectionSample.SetTextColumnPreset();
+      SectionSample.SetCustomTextColumns();
 
       //Lists
       ListSample.AddList();
+      ListSample.AddPredefinedStyleLists();
       ListSample.AddCustomNumberedList();
       ListSample.AddCustomBulletedList();
       ListSample.AddChapterList();
@@ -146,6 +155,7 @@ namespace Xceed.Words.NET.Examples
       ChartSample.Waterfall();
       ChartSample.BoxWhisker_CorporateCSAT();
       ChartSample.Waterfall_AnnualProfit();
+      ChartSample.LineChart_StraightLines();
 
       //Tale of Content
       TableOfContentSample.InsertTableOfContent();
@@ -172,6 +182,27 @@ namespace Xceed.Words.NET.Examples
       //PDF  
       PdfSample.ConvertToPDFWithUninstalledFont();
       PdfSample.ConvertToPDF();
+      PdfSample.ConvertDocumentWithLongTablesToPDF();
+
+      //Export to Html
+      HtmlSample.ConvertToHtml();
+      HtmlSample.ConvertToHtml2();
+      HtmlSample.ConvertToHtml3();
+      HtmlSample.ConvertList();
+      HtmlSample.ConvertTables();
+
+      //Html Insertion
+      HtmlInsertionSample.AddHtmlContent();
+      HtmlInsertionSample.AppendHtmlContentInline();
+      HtmlInsertionSample.AppendHtmlContentWithList();
+      HtmlInsertionSample.AddHtmlContentUsingHtmlStyles();
+      HtmlInsertionSample.AddHtmlContentUsingDocumentDefaultStyle();
+      HtmlInsertionSample.AddHtmlContentUsingReferenceParagraphStyle();
+      HtmlInsertionSample.AddHtmlContentUsingDocumentDefaultStyleSource();
+      HtmlInsertionSample.AddHtmlContentAtIndex();
+      HtmlInsertionSample.AddHtmlFromFile();
+      HtmlInsertionSample.ReplaceTextWithHtml();
+      HtmlInsertionSample.AddHtmlWithMathML();
 
       //Txt
       TxtSample.CreateTxt();
@@ -189,6 +220,15 @@ namespace Xceed.Words.NET.Examples
       SplitDocumentSample.SplitDocumentTwoBySection();
       SplitDocumentSample.SplitDocumentThreeBySection();
       SplitDocumentSample.SplitByHeadings();
+      SplitDocumentSample.SplitByHeadingsAtSpecificLevels();
+      SplitDocumentSample.SplitByCustomHeadingStyle();
+      SplitDocumentSample.SplitByBookmarks();
+      SplitDocumentSample.SplitByBookmarkPattern();
+      SplitDocumentSample.SplitByPlaceholders();
+      SplitDocumentSample.SplitByPlaceholderTags();
+      SplitDocumentSample.SplitByPageBreaks();
+      SplitDocumentSample.SplitByPageBreakInterval();
+      SplitDocumentSample.SplitByColumnBreaks();
 
       //CheckBox
       CheckBoxSample.ModifyCheckBox();

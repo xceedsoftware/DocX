@@ -32,6 +32,46 @@ namespace Xceed.Document.NET
 
     #endregion // Constructors
 
+    #region Public Properties
+
+    public bool Smooth
+    {
+      get
+      {
+        var smooth = this.Xml.Element( XName.Get( "smooth", Document.c.NamespaceName ) );
+        if( smooth == null )
+          return true;
+
+        var val = smooth.Attribute( XName.Get( "val" ) );
+        if( val == null )
+          return true;
+
+        // String compare without a System.StringComparison reference, since this series file
+        // only imports System.Xml.Linq; covers the "1"/"true"/"True" CT_Boolean forms.
+        return ( val.Value == "1" ) || ( val.Value.ToLowerInvariant() == "true" );
+      }
+      set
+      {
+        var smooth = this.Xml.Element( XName.Get( "smooth", Document.c.NamespaceName ) );
+        if( smooth == null )
+        {
+          smooth = new XElement( XName.Get( "smooth", Document.c.NamespaceName ) );
+
+          // Per CT_LineSer, <c:smooth> follows <c:val>; place it there when possible so strict
+          // consumers do not prompt to repair. Word also tolerates a trailing position.
+          var valElement = this.Xml.Element( XName.Get( "val", Document.c.NamespaceName ) );
+          if( valElement != null )
+            valElement.AddAfterSelf( smooth );
+          else
+            this.Xml.Add( smooth );
+        }
+
+        smooth.SetAttributeValue( XName.Get( "val" ), value ? "1" : "0" );
+      }
+    }
+
+    #endregion // Public Properties
+
     #region Overrides
 
     protected override XElement GetSpPrElement( XElement colorData, string widthValue = null )

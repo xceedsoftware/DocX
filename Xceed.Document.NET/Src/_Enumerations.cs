@@ -23,7 +23,25 @@ namespace Xceed.Document.NET
   public enum ListItemType
   {
     Numbered,
-    Bulleted
+    Bulleted,
+    BulletedCircle,
+    BulletedSquare,
+    BulletedDiamond,
+    BulletedArrow,
+    BulletedTick,
+    NumberDefault,
+    NumberParenthesis,
+    NumberUpperRomanDot,
+    NumberLowerRomanDot,
+    NumberUpperLetterDot,
+    NumberLowerLetterDot,
+    NumberLowerLetterParenthesis,
+    OutineNumber,
+    OutlineLegal,
+    OutlineHeadingsArticleSection,
+    OutlineHeadingsLegal,
+    OutlineHeadingsNumbers,
+    OutlineHeadingsChapter
   }
 
   public enum SectionBreakType
@@ -155,6 +173,17 @@ namespace Xceed.Document.NET
     Portrait,
     Landscape
   };
+
+  public enum TextColumnsPreset
+  {
+    Default,
+    Left,
+    Right,
+    One,
+    Two,
+    Three,
+    Custom
+  }
 
   public enum MatchFormattingOptions
   {
@@ -829,12 +858,32 @@ namespace Xceed.Document.NET
     vietnameseCounting
   }
 
+  [Flags]
   public enum ReplaceTextContainer
   {
-    Header = 1,
-    Footer = 2,
-    Body = 4,
-    All = Header | Footer | Body
+    Header = 1,        // 1 << 0
+
+    Footer = 2,        // 1 << 1
+
+    Body = 4,          // 1 << 2
+
+    All = Header | Footer | Body,
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
   }
 
 

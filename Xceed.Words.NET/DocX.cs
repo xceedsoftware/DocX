@@ -136,6 +136,10 @@ namespace Xceed.Words.NET
 
 
 
+
+
+
+
     #endregion
 
     #region Overrides
@@ -244,13 +248,14 @@ namespace Xceed.Words.NET
 
 
 
+
+
+
       if( _canClosePackage )
       {
         // Close the document so that all it's sub-part can be saved and it can be saved in .NETStandard/NET5.
         _package.Close();
       }
-
-
 
       #region Save this document back to a file or stream, that was specified by the user at save time.
       this.WriteToFileOrStream();
@@ -261,6 +266,9 @@ namespace Xceed.Words.NET
     {
       return this.InternalCopy();
     }
+
+
+
 
 
 

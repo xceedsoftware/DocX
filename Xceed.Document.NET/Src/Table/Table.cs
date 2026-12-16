@@ -1280,7 +1280,7 @@ namespace Xceed.Document.NET
       else
         content = row.Xml.Elements( XName.Get( "tc", Document.w.NamespaceName ) ).Select( element => HelperFunctions.CloneElement( element ) ).ToList();
 
-      return InsertRow( content, index );
+      return InsertRowBase( content, index );
     }
 
     public void InsertColumn( int index, bool direction )
@@ -2022,7 +2022,6 @@ namespace Xceed.Document.NET
       }
     }
 
-
     private Row InsertRow( List<XElement> content, Int32 index )
     {
       var precedingRowGridAfter = 0;
@@ -2036,18 +2035,21 @@ namespace Xceed.Document.NET
         }
       }
 
+      var newRow = InsertRowBase( content, index );
+
+      if( precedingRowGridAfter > 0 )
+      {
+        newRow.GridAfter = precedingRowGridAfter;
+      }
+
+      return newRow;
+    }
+
+
+    private Row InsertRowBase( List<XElement> content, Int32 index )
+    {
       var newRow = new Row( this, Document, new XElement( XName.Get( "tr", Document.w.NamespaceName ), content ) );
-      if( precedingRowGridAfter > 0 )
-      {
-        newRow.GridAfter = precedingRowGridAfter;
-      }
-
-      if( precedingRowGridAfter > 0 )
-      {
-        newRow.GridAfter = precedingRowGridAfter;
-      }
-
-      XElement rowXml;
+            XElement rowXml;
       if( index == this.Rows.Count )
       {
         rowXml = this.Rows.Last().Xml;

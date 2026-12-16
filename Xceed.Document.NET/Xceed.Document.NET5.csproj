@@ -14,12 +14,8 @@
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
     <DefineConstants>TRACE;NET5</DefineConstants>
-    <DocumentationFile>
-    </DocumentationFile>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|AnyCPU'">
-    <DocumentationFile>
-    </DocumentationFile>
     <DefineConstants>TRACE;NET5</DefineConstants>
   </PropertyGroup>
   <ItemGroup>
@@ -99,6 +95,27 @@
     <EmbeddedResource Include="Resources\SignatureLine.emf" />
     <EmbeddedResource Include="Resources\styles.xml.gz" />
     <EmbeddedResource Include="Resources\theme.xml.gz" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Resources\bullet.arrow.xml.gz" />
+    <EmbeddedResource Include="Resources\bullet.circle.xml.gz" />
+    <EmbeddedResource Include="Resources\bullet.diamond.xml.gz" />
+    <EmbeddedResource Include="Resources\bullet.square.xml.gz" />
+    <EmbeddedResource Include="Resources\bullet.tick.xml.gz" />
+    <EmbeddedResource Include="Resources\heading.chapter.xml.gz" />
+    <EmbeddedResource Include="Resources\heading.legal.xml.gz" />
+    <EmbeddedResource Include="Resources\heading.numbers.xml.gz" />
+    <EmbeddedResource Include="Resources\headings.articleSection.xml.gz" />
+    <EmbeddedResource Include="Resources\heading_themes.xml.gz" />
+    <EmbeddedResource Include="Resources\numbering.default.xml.gz" />
+    <EmbeddedResource Include="Resources\numbering.lowerletter.dot.xml.gz" />
+    <EmbeddedResource Include="Resources\numbering.lowerletter.parenthesis.xml.gz" />
+    <EmbeddedResource Include="Resources\numbering.lowerroman.dot.xml.gz" />
+    <EmbeddedResource Include="Resources\numbering.parenthesis.xml.gz" />
+    <EmbeddedResource Include="Resources\numbering.upperletter.dot.xml.gz" />
+    <EmbeddedResource Include="Resources\numbering.upperroman.dot.xml.gz" />
+    <EmbeddedResource Include="Resources\outline.legal.xml.gz" />
+    <EmbeddedResource Include="Resources\outline.number.xml.gz" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="System.IO.Packaging" Version="4.5.0" />

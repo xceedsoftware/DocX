@@ -90,7 +90,9 @@ namespace Xceed.Document.NET
         List<Hyperlink> hyperlinks = new List<Hyperlink>();
 
         foreach( Paragraph p in Paragraphs )
+        {
           hyperlinks.AddRange( p.Hyperlinks );
+        }
 
         return hyperlinks;
       }
@@ -103,7 +105,9 @@ namespace Xceed.Document.NET
         List<Picture> pictures = new List<Picture>();
 
         foreach( Paragraph p in Paragraphs )
+        {
           pictures.AddRange( p.Pictures );
+        }
 
         return pictures;
       }
@@ -238,7 +242,9 @@ namespace Xceed.Document.NET
     public virtual void SetDirection( Direction direction )
     {
       foreach( Paragraph p in Paragraphs )
+      {
         p.Direction = direction;
+      }
     }
 
     public virtual List<int> FindAll( string str )
@@ -441,9 +447,13 @@ namespace Xceed.Document.NET
     public virtual bool ReplaceText( StringReplaceTextOptions replaceTextOptions )
     {
       if( string.IsNullOrEmpty( replaceTextOptions.SearchValue ) )
+      {
         throw new ArgumentException( "searchValue cannot be null or empty.", "searchValue" );
+      }
       if( replaceTextOptions.NewValue == null )
+      {
         throw new ArgumentException( "newValue cannot be null.", "newValue" );
+      }
 
       return this.ReplaceTextCore( replaceTextOptions );
     }
@@ -451,9 +461,13 @@ namespace Xceed.Document.NET
     public virtual bool ReplaceText( FunctionReplaceTextOptions replaceTextOptions )
     {
       if( string.IsNullOrEmpty( replaceTextOptions.FindPattern ) )
+      {
         throw new ArgumentException( "FindPattern cannot be null or empty.", "FindPattern" );
+      }
       if( replaceTextOptions.RegexMatchHandler == null )
+      {
         throw new ArgumentException( "RegexMatchHandler cannot be null", "RegexMatchHandler" );
+      }
 
       return this.ReplaceTextCore( replaceTextOptions );
     }
@@ -461,9 +475,13 @@ namespace Xceed.Document.NET
     public virtual bool ReplaceTextWithObject( ObjectReplaceTextOptions replaceTextOptions )
     {
       if( string.IsNullOrEmpty( replaceTextOptions.SearchValue ) )
+      {
         throw new ArgumentException( "searchValue cannot be null or empty.", "searchValue" );
+      }
       if( replaceTextOptions.NewObject == null )
+      {
         throw new ArgumentException( "NewObject cannot be null.", "NewObject" );
+      }
 
       return this.ReplaceTextCore( replaceTextOptions );
     }
@@ -471,7 +489,9 @@ namespace Xceed.Document.NET
     public Picture ReplacePicture( Picture toBeReplaced, Picture replaceWith )
     {
       if( toBeReplaced == null )
+      {
         return null;
+      }
 
       Picture newPicture = null;
       var paragraphContainingOldPicture = this.Paragraphs.FirstOrDefault( paragraph => paragraph.Pictures.FirstOrDefault( picture => picture.Id == toBeReplaced.Id ) != null );
@@ -496,7 +516,9 @@ namespace Xceed.Document.NET
       var endingParagraph = paragraphs.FirstOrDefault( p => p.Text.Contains( endingTag ) );
 
       if( ( startingParagraph == null ) || ( endingParagraph == null ) )
+      {
         return false;
+      }
 
       var startIndex = startingParagraph.Text.IndexOf( startingTag );
       if( startIndex >= 0 )
@@ -525,7 +547,8 @@ namespace Xceed.Document.NET
             }
             else
             {
-              // Text to remove is not located in this paragraph so we remove this whole paragraph.
+              // Text to remove is not located in this paragraph so we remove this whole
+              // paragraph.
               var nextParagraph = currentParagraph.NextParagraph;
               currentParagraph.Remove( false );
               currentParagraph = nextParagraph;
@@ -540,7 +563,9 @@ namespace Xceed.Document.NET
     public virtual void InsertAtBookmark( string toInsert, string bookmarkName, Formatting formatting = null )
     {
       if( string.IsNullOrWhiteSpace( bookmarkName ) )
+      {
         throw new ArgumentException( "bookmark cannot be null or empty", "bookmarkName" );
+      }
 
       foreach( var paragraph in Paragraphs )
       {
@@ -551,7 +576,9 @@ namespace Xceed.Document.NET
     public virtual void ReplaceAtBookmark( string text, string bookmarkName, Formatting formatting = null )
     {
       if( string.IsNullOrWhiteSpace( bookmarkName ) )
+      {
         throw new ArgumentException( "bookmark cannot be null or empty", "bookmarkName" );
+      }
 
       foreach( var paragraph in Paragraphs )
       {
@@ -567,7 +594,9 @@ namespace Xceed.Document.NET
       {
         // Validate in container.
         if( this.Paragraphs.Any( p => p.ValidateBookmark( bookmarkName ) ) )
+        {
           return new string[ 0 ];
+        }
 
         result.Add( bookmarkName );
       }
@@ -585,7 +614,9 @@ namespace Xceed.Document.NET
     public virtual void RemoveBookmark( string bookmarkName )
     {
       if( string.IsNullOrWhiteSpace( bookmarkName ) )
+      {
         throw new ArgumentException( "bookmark cannot be null or empty", "bookmarkName" );
+      }
 
       foreach( var paragraph in Paragraphs )
       {
@@ -873,9 +904,6 @@ namespace Xceed.Document.NET
 
 
 
-
-
-
     public bool RemoveParagraphAt( int index )
     {
       var paragraphs = Xml.Descendants( Document.w + "p" ).ToList();
@@ -902,7 +930,9 @@ namespace Xceed.Document.NET
       var index = paragraphs.ToList().IndexOf( paragraph.Xml );
 
       if( index == -1 )
+      {
         return false;
+      }
       return this.RemoveParagraphAt( index );
     }
 
@@ -1053,7 +1083,9 @@ namespace Xceed.Document.NET
     {
       var count = 0;
       foreach( var element in Xml.Elements() )
+      {
         count += RecursiveRemoveText( element, formattingToMatch, formattingOptions );
+      }
 
       return count;
     }
@@ -1086,7 +1118,9 @@ namespace Xceed.Document.NET
           cacheParagraphs[ i ]._endIndex = updatedParagraphs[ i ]._endIndex;
         }
         else
+        {
           break;
+        }
       }
 
       this.NeedRefreshParagraphIndexes = false;
@@ -1218,7 +1252,9 @@ namespace Xceed.Document.NET
         }
 
         if( temp.Count() > 0 )
+        {
           paragraph.Xml.Add( Document.CreateEdit( EditType.del, now, temp ) );
+        }
 
         paragraph.UpdateObjects( removeParagraphFlags );
 
@@ -1227,7 +1263,8 @@ namespace Xceed.Document.NET
       }
       else
       {
-        // If this is the only Paragraph in the Cell(nothing else than a paragraph) then we cannot remove it.
+        // If this is the only Paragraph in the Cell(nothing else than a paragraph) then
+        // we cannot remove it.
         if( ( paragraph.Xml.Parent != null )
           && ( paragraph.Xml.Parent.Name.LocalName == "tc" )
           && ( paragraph.Xml.Parent.Elements( XName.Get( "p", Document.w.NamespaceName ) ).Count() == 1 )
@@ -1242,7 +1279,8 @@ namespace Xceed.Document.NET
           //Remove paragraph from Cache
           this.RemoveParagraphFromCache( paragraph );
 
-          // Remove this paragraph(and all it's content : text, images...) from the document.
+          // Remove this paragraph(and all it's content : text, images...) from the
+          // document.
           paragraph.Xml.Remove();
           paragraph.Xml = null;
         }
@@ -1422,7 +1460,9 @@ namespace Xceed.Document.NET
     private bool ReplaceTextCore( ReplaceTextOptionsBase replaceTextOptions )
     {
       if( ( replaceTextOptions.StartIndex >= 0 ) && ( replaceTextOptions.EndIndex >= 0 ) && ( replaceTextOptions.StartIndex >= replaceTextOptions.EndIndex ) )
+      {
         throw new InvalidDataException( "replaceTextOptions.EndIndex must be greater than replaceTextOptions.StartIndex." );
+      }
 
       var replaceSuccess = false;
 
@@ -1438,12 +1478,17 @@ namespace Xceed.Document.NET
 
 
 
+
         foreach( var p in this.Paragraphs.ToList() )
         {
           if( ( replaceTextOptions.StartIndex >= 0 ) && ( p.EndIndex < replaceTextOptions.StartIndex ) )
+          {
             continue;
+          }
           if( ( replaceTextOptions.EndIndex >= 0 ) && ( p.StartIndex > replaceTextOptions.EndIndex ) )
+          {
             break;
+          }
 
           bool result = false;
           if( replaceTextOptions is StringReplaceTextOptions )
@@ -1469,7 +1514,9 @@ namespace Xceed.Document.NET
           }
 
           if( replaceTextOptions.StopAfterOneReplacement && result )
+          {
             break;
+          }
 
       }
 
@@ -1478,6 +1525,13 @@ namespace Xceed.Document.NET
 
       return replaceSuccess;
     }
+
+
+
+
+
+
+
 
     #endregion
 

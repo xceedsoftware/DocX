@@ -39,6 +39,7 @@ namespace Xceed.Words.NET.Examples
     #region Private Members
 
     private const string SectionSampleOutputDirectory = Program.SampleDirectory + @"Section\Output\";
+    private const string SectionSampleResourcesDirectory = Program.SampleDirectory + @"Section\Resources\";
 
     #endregion
 
@@ -92,7 +93,7 @@ namespace Xceed.Words.NET.Examples
         //Insert page numbers for each page type in section 1
         footers.First.InsertParagraph().InsertPageNumber();
         footers.Even.InsertParagraph().InsertPageNumber();
-        footers.Odd.InsertParagraph().InsertPageNumber();        
+        footers.Odd.InsertParagraph().InsertPageNumber();
 
         // Add paragraphs and page breaks in section 1.
         document.InsertParagraph( "FIRST" ).InsertPageBreakAfterSelf();
@@ -165,7 +166,7 @@ namespace Xceed.Words.NET.Examples
           var section = sections[ i ];
           var paragraphs = section.SectionParagraphs;
           var nonEmptyParagraphs = paragraphs.Where( x => !string.IsNullOrEmpty( x.Text ) );
-          p.Append( "Section " ).Append( (i + 1).ToString() ).Append( " has " ).Append( nonEmptyParagraphs.Count().ToString() ).Append( " non-empty paragraphs.\n" );
+          p.Append( "Section " ).Append( ( i + 1 ).ToString() ).Append( " has " ).Append( nonEmptyParagraphs.Count().ToString() ).Append( " non-empty paragraphs.\n" );
         }
 
         document.Save();
@@ -215,6 +216,25 @@ namespace Xceed.Words.NET.Examples
         document.Save();
         Console.WriteLine( "\tCreated: SetPageOrientations.docx\n" );
       }
+    }
+
+    public static void SetTextColumnPreset()
+    {
+
+
+
+
+    // This option is available when you buy Xceed Words for .NET from https://xceed.com/xceed-words-for-net/.
+    }
+
+    public static void SetCustomTextColumns()
+    {
+
+
+
+
+
+    // This option is available when you buy Xceed Words for .NET from https://xceed.com/xceed-words-for-net/.
     }
 
 

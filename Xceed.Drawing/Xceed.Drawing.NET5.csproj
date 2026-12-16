@@ -25,6 +25,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="AssemblyVersionInfo.cs" />
+    <Compile Include="NonClosingStream.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Bitmap.cs" />
     <Compile Include="Font.cs" />

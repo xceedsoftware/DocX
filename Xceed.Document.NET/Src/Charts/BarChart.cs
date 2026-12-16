@@ -28,7 +28,6 @@ namespace Xceed.Document.NET
   {
     #region Private Properties
 
-    private List<BaseSeries> _series;
 
 
     #endregion
@@ -97,25 +96,12 @@ namespace Xceed.Document.NET
       }
     }
 
-    public override List<BaseSeries> Series
+    // [TASK 3525] Series collection is built once in BaseChart.Series; this override only
+    // supplies the concrete series type for this chart. The series element name comes from
+    // SeriesElementName ("ser"/c by default; "series"/cx for extension charts).
+    protected override BaseSeries CreateSeries( XElement element )
     {
-      get
-      {
-        if( _series == null )
-        {
-          _series = new List<BaseSeries>();
-          var chart = this.GetChartTypeXElement();
-
-          var ser = chart.Elements( XName.Get( "ser", Document.c.NamespaceName ) );
-          foreach( var element in ser )
-          {
-            var serie = new BarSeries( element );
-            serie.PackagePart = this.PackagePart;
-            _series.Add( serie );
-          }
-        }
-        return _series;
-      }
+      return new BarSeries( element );
     }
 
 
@@ -177,22 +163,6 @@ namespace Xceed.Document.NET
 
       return chartElement?.Name.LocalName;
     }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 

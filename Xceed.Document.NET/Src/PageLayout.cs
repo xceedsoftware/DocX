@@ -30,6 +30,11 @@ namespace Xceed.Document.NET
 
     #endregion
 
+    #region Private variables
+
+
+    #endregion
+
     #region Public Properties
 
     public Orientation Orientation
@@ -91,6 +96,16 @@ namespace Xceed.Document.NET
         }
       }
     }
+
+
+
+
+
+
+
+
+
+
 
     #endregion
   }

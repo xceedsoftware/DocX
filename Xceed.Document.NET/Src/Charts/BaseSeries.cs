@@ -15,6 +15,7 @@
 
 
 using System.IO.Packaging;
+using System.Collections.Generic;
 using Xceed.Drawing;
 using System.Xml.Linq;
 using System.Globalization;
@@ -49,10 +50,33 @@ namespace Xceed.Document.NET
       get; private set;
     }
 
+    // [TASK 3526] Single backing store for the series' PackagePart (previously a private field in
+    // Series, ScatterSeries, SunburstSeries and BubbleSeries).
+    protected PackagePart _packagePart;
+
     internal virtual PackagePart PackagePart
     {
-      get;
-      set;
+      get { return _packagePart; }
+      set
+      {
+        _packagePart = value;
+
+        // Keep already-loaded data points in sync. LoadedDataPoints returns the backing collection
+        // (or null), so this never forces a lazy load - matching the previous per-series behaviour.
+        var points = this.LoadedDataPoints;
+        if( points != null )
+        {
+          foreach( var point in points )
+          {
+            point.PackagePart = value;
+          }
+        }
+      }
+    }
+
+    protected virtual IEnumerable<DataPointBase> LoadedDataPoints
+    {
+      get { return null; }
     }
 
     #endregion // Internal Properties

@@ -26,9 +26,9 @@ is only intended as a supplement to the documentation, and is provided
 "as is", without warranty of any kind, either expressed or implied.
 *************************************************************************************/
 using System;
+using System.Collections.Generic;
 using System.IO;
 using Xceed.Document.NET;
-
 
 namespace Xceed.Words.NET.Examples
 {
@@ -53,10 +53,12 @@ namespace Xceed.Words.NET.Examples
 
     #endregion
 
-    #region Public Methods
+    #region Public Methods - Section-based splitting
 
     public static void SplitDocumentBySection()
     {
+
+
 
 
       // This option is available when you buy Xceed Words for .NET from https://xceed.com/xceed-words-for-net/.
@@ -66,6 +68,8 @@ namespace Xceed.Words.NET.Examples
     {
 
 
+
+
       // This option is available when you buy Xceed Words for .NET from https://xceed.com/xceed-words-for-net/.
     }
 
@@ -73,14 +77,171 @@ namespace Xceed.Words.NET.Examples
     {
 
 
+
+
       // This option is available when you buy Xceed Words for .NET from https://xceed.com/xceed-words-for-net/.
     }
+
+    #endregion
+
+    #region Public Methods - Heading-based splitting
 
     public static void SplitByHeadings()
     {
 
 
-          // This option is available when you buy Xceed Words for .NET from https://xceed.com/xceed-words-for-net/.
+
+
+
+      // This option is available when you buy Xceed Words for .NET from https://xceed.com/xceed-words-for-net/.
+    }
+
+    public static void SplitByHeadingsAtSpecificLevels()
+    {
+
+
+
+
+      // This option is available when you buy Xceed Words for .NET from https://xceed.com/xceed-words-for-net/.
+    }
+
+    public static void SplitByCustomHeadingStyle()
+    {
+
+
+
+
+
+      // This option is available when you buy Xceed Words for .NET from https://xceed.com/xceed-words-for-net/.
+    }
+
+    #endregion
+
+    #region Public Methods - Bookmark-based splitting
+
+    public static void SplitByBookmarks()
+    {
+
+
+
+
+
+      // This option is available when you buy Xceed Words for .NET from https://xceed.com/xceed-words-for-net/.
+    }
+
+    public static void SplitByBookmarkPattern()
+    {
+
+
+
+
+
+      // This option is available when you buy Xceed Words for .NET from https://xceed.com/xceed-words-for-net/.
+    }
+
+    #endregion
+
+    #region Public Methods - Placeholder (content control) splitting
+
+    public static void SplitByPlaceholders()
+    {
+
+
+
+
+
+      // This option is available when you buy Xceed Words for .NET from https://xceed.com/xceed-words-for-net/.
+    }
+
+    public static void SplitByPlaceholderTags()
+    {
+
+
+
+
+      // This option is available when you buy Xceed Words for .NET from https://xceed.com/xceed-words-for-net/.
+    }
+
+    #endregion
+
+    #region Public Methods - Page-break splitting
+
+    public static void SplitByPageBreaks()
+    {
+
+
+
+
+      // This option is available when you buy Xceed Words for .NET from https://xceed.com/xceed-words-for-net/.
+    }
+
+    public static void SplitByPageBreakInterval()
+    {
+
+
+
+
+      // This option is available when you buy Xceed Words for .NET from https://xceed.com/xceed-words-for-net/.
+    }
+
+    #endregion
+
+    #region Public Methods - Column-break splitting
+
+    public static void SplitByColumnBreaks()
+    {
+
+
+
+
+      // This option is available when you buy Xceed Words for .NET from https://xceed.com/xceed-words-for-net/.
+    }
+
+    #endregion
+
+    #region Private Helpers
+
+    private static string GetSampleOutputDirectory( string subFolderName )
+    {
+      var path = Path.Combine( SplitDocumentSample.SplitDocumentSampleOutputDirectory, subFolderName );
+      if( !Directory.Exists( path ) )
+      {
+        Directory.CreateDirectory( path );
+      }
+      // Ensure trailing separator so callers can do outputDir + fileName.
+      return path + Path.DirectorySeparatorChar;
+    }
+
+    private static string GetDocumentTitle( DocX doc, string fallback )
+    {
+      try
+      {
+        if( doc.CoreProperties != null && doc.CoreProperties.ContainsKey( "dc:title" ) )
+        {
+          var title = doc.CoreProperties[ "dc:title" ];
+          if( !string.IsNullOrWhiteSpace( title ) )
+          {
+            return title;
+          }
+        }
+      }
+      catch
+      {
+        // Fall through to the default.
+      }
+      return fallback;
+    }
+
+    private static string SanitizeFileName( string name )
+    {
+      if( string.IsNullOrEmpty( name ) )
+      {
+        return "Untitled";
+      }
+
+      var invalid = Path.GetInvalidFileNameChars();
+      var safe = string.Join( "_", name.Split( invalid ) ).Trim();
+      return safe.Length == 0 ? "Untitled" : safe;
     }
 
     #endregion

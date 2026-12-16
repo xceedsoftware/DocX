@@ -178,6 +178,7 @@ namespace Xceed.Document.NET
       var newParagraph = new Paragraph( this.Document, newlyInserted, -1 );
       newParagraph.PackagePart = this.PackagePart;
 
+
       this.ClearMainParentContainerCache( p );
 
       return newParagraph;
@@ -490,6 +491,61 @@ namespace Xceed.Document.NET
         docPr.SetAttributeValue( "id", this.Document.GetNextFreeDocPrId().ToString() );
       }
     }
+
+    // To remove
+    //private void AddResourcesFromPToThisDoc( Paragraph from, Paragraph to )
+    //{
+    //  if( from == null )
+    //    return;
+
+    //  if( from.Document == null || this.Document == null )
+    //    return;
+
+    //  if( this is Paragraph )
+    //  {
+    //    if( to.Comments.Count > 0 )
+    //    {
+    //      this.UpdateCommentIdsForThisDoc( to );
+    //    }
+
+    //    from.Hyperlinks?.ForEach( h => this.Document.MergeResourceFromOtherDoc( from, to, h ) );
+    //    from.Charts?.ForEach( c => this.Document.MergeResourceFromOtherDoc( from, to, c ) );
+    //    from.Comments?.ForEach( c => this.Document.MergeResourceFromOtherDoc( from, to, c ) );
+    //    from.Pictures?.ForEach( pic => this.Document.MergeResourceFromOtherDoc( from, to, pic ) );
+    //  }
+    //}
+
+
+    // To remove
+    //private void UpdateCommentIdsForThisDoc( Paragraph to )
+    //{
+    //  var commentEndRangeList = to.Xml.Descendants( Document.w + "commentRangeEnd" ).ToList();
+    //  var commentStartRangeList = to.Xml.Descendants( Document.w + "commentRangeStart" ).ToList();
+    //  var commentReferenceList = to.Xml.Descendants( Document.w + "commentReference" ).ToList();
+
+    //  Comparison<XElement> Xelement_comparison = ( a, b ) =>
+    //  {
+    //    int GetId( XElement e )
+    //    {
+    //      var attr = e.Attribute( Document.w + "id" );
+    //      return attr != null && int.TryParse( attr.Value, out var v ) ? v : int.MaxValue;
+    //    }
+    //    return GetId( a ).CompareTo( GetId( b ) );
+    //  };
+
+    //  commentEndRangeList.Sort( Xelement_comparison );
+    //  commentStartRangeList.Sort( Xelement_comparison );
+    //  commentReferenceList.Sort( Xelement_comparison );
+
+    //  int new_c_index = this.Document.GetNextCommentId();
+
+    //  for( int i = 0; i < commentEndRangeList.Count; i++ )
+    //  {
+    //    commentEndRangeList[ i ].SetAttributeValue( Document.w + "id", new_c_index + i );
+    //    commentStartRangeList[ i ].SetAttributeValue( Document.w + "id", new_c_index + i );
+    //    commentReferenceList[ i ].SetAttributeValue( Document.w + "id", new_c_index + i );
+    //  }
+    //}
 
     #endregion
   }

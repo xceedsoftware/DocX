@@ -30,7 +30,6 @@ namespace Xceed.Document.NET
 
     private XElement _strCache;
     private XElement _numCache;
-    private PackagePart _packagePart;
     #endregion
 
     #region Public Properties
@@ -62,17 +61,6 @@ namespace Xceed.Document.NET
 
     #region Internal Properties
 
-    internal override PackagePart PackagePart
-    {
-      get
-      {
-        return _packagePart;
-      }
-      set
-      {
-        _packagePart = value;
-      }
-    }
     #endregion
 
     #region Constructors
@@ -189,6 +177,11 @@ namespace Xceed.Document.NET
     #endregion
 
     #region Internal Method
+
+
+
+
+
 
 
 

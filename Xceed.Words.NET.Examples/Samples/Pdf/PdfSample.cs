@@ -55,6 +55,12 @@ namespace Xceed.Words.NET.Examples
       // This option is available when you buy Xceed Words for .NET from https://xceed.com/xceed-words-for-net/.
     }
 
+    public static void ConvertDocumentWithLongTablesToPDF()
+    {
+
+      // This option is available when you buy Xceed Words for .NET from https://xceed.com/xceed-words-for-net/.
+    }
+
     public static void ConvertToPDFWithUninstalledFont()
     {
 

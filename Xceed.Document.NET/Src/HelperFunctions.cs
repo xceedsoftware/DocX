@@ -34,11 +34,30 @@ namespace Xceed.Document.NET
   internal enum ResourceType
   {
     DefaultStyle,
-    NumberingBullet,
+    ListStyleBulletDefault,
+    ListStyleBulletCircle,
+    ListStyleBulletSquare,
+    ListStyleBulletDiamond,
+    ListStyleBulletArrow,
+    ListStyleBulletTick,
+    ListStyleNumberDefault,
+    ListStyleNumberParenthesis,
+    ListStyleNumberUpperRomanDot,
+    ListStyleNumberLowerRomanDot,
+    ListStyleNumberUpperLetterDot,
+    ListStyleNumberLowerLetterDot,  
+    ListStyleNumberLowerLetterParenthesis,
+    ListStyleOutineNumber,
+    ListStyleOutineLegal,
+    ListStyleHeadingsArticleSection,
+    ListStyleHeadingsLegal,
+    ListStyleHeadingsNumbers,
+    ListStyleHeadingsChapter,
     NumberingDecimal,
     Numbering,
     Styles,
     Theme,
+    HeadingThemes
   }
 
   internal static class HelperFunctions
@@ -534,7 +553,85 @@ namespace Xceed.Document.NET
           {
             return "Xceed.Document.NET.Resources.numbering.xml.gz";
           }
-        case ResourceType.NumberingBullet:
+        case ResourceType.ListStyleBulletCircle:
+          { 
+            return "Xceed.Document.NET.Resources.bullet.circle.xml.gz";
+          }
+        case ResourceType.ListStyleBulletSquare:
+        {
+          return "Xceed.Document.NET.Resources.bullet.square.xml.gz";
+        }
+        case ResourceType.ListStyleBulletDiamond:
+        {
+          return "Xceed.Document.NET.Resources.bullet.diamond.xml.gz";
+        }
+        case ResourceType.ListStyleBulletArrow:
+        {
+          return "Xceed.Document.NET.Resources.bullet.arrow.xml.gz";
+        }
+        case ResourceType.ListStyleBulletTick:
+        {
+          return "Xceed.Document.NET.Resources.bullet.tick.xml.gz";
+        }
+
+        case ResourceType.ListStyleNumberDefault:
+        {
+          return "Xceed.Document.NET.Resources.numbering.default.xml.gz";
+        }
+        case ResourceType.ListStyleNumberParenthesis:
+        {
+          return "Xceed.Document.NET.Resources.numbering.parenthesis.xml.gz";
+        }
+        case ResourceType.ListStyleNumberUpperRomanDot:
+        {
+          return "Xceed.Document.NET.Resources.numbering.upperroman.dot.xml.gz";
+        }
+        case ResourceType.ListStyleNumberLowerRomanDot:
+        {
+          return "Xceed.Document.NET.Resources.numbering.lowerroman.dot.xml.gz";
+        }
+        case ResourceType.ListStyleNumberUpperLetterDot:
+        {
+          return "Xceed.Document.NET.Resources.numbering.upperletter.dot.xml.gz";
+        }
+        case ResourceType.ListStyleNumberLowerLetterDot:
+        {
+          return "Xceed.Document.NET.Resources.numbering.lowerletter.dot.xml.gz";
+        }
+        case ResourceType.ListStyleNumberLowerLetterParenthesis:
+        {
+          return "Xceed.Document.NET.Resources.numbering.lowerletter.parenthesis.xml.gz";
+        }
+
+        case ResourceType.ListStyleOutineNumber:
+        {
+          return "Xceed.Document.NET.Resources.outline.number.xml.gz";
+        }
+        case ResourceType.ListStyleOutineLegal:
+        {
+          return "Xceed.Document.NET.Resources.outline.legal.xml.gz";
+        }
+
+        case ResourceType.ListStyleHeadingsArticleSection:
+        {
+          return "Xceed.Document.NET.Resources.headings.articleSection.xml.gz";
+        }
+        case ResourceType.ListStyleHeadingsLegal:
+        {
+          return "Xceed.Document.NET.Resources.heading.legal.xml.gz";
+        }
+        case ResourceType.ListStyleHeadingsNumbers:
+        {
+          return "Xceed.Document.NET.Resources.heading.numbers.xml.gz";
+        }
+        case ResourceType.ListStyleHeadingsChapter:
+        {
+          return "Xceed.Document.NET.Resources.heading.chapter.xml.gz";
+        }
+
+
+
+        case ResourceType.ListStyleBulletDefault:
           {
 #if NET5
             if( RuntimeInformation.IsOSPlatform( OSPlatform.Windows ) )
@@ -559,6 +656,10 @@ namespace Xceed.Document.NET
           {
             return "Xceed.Document.NET.Resources.theme.xml.gz";
           }
+        case ResourceType.HeadingThemes:
+        {
+          return "Xceed.Document.NET.Resources.heading_themes.xml.gz";
+        }
       }
 
       Debug.Assert( false, "Unkown resource type." );

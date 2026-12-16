@@ -114,6 +114,54 @@ namespace Xceed.Words.NET.Examples
       }
     }
 
+    public static void AddPredefinedStyleLists()
+    {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // This option is available when you buy Xceed Words for .NET from https://xceed.com/xceed-words-for-net/.
+    }
+
+    private static void AddExampleItems( List list )
+    {
+    // This option is available when you buy Xceed Words for .NET from https://xceed.com/xceed-words-for-net/.
+    }
+
     public static void AddCustomNumberedList()
     {
 

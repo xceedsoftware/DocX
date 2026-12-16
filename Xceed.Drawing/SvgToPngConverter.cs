@@ -14,14 +14,53 @@
   *************************************************************************************/
 
 
-//using Svg;
+using System;
 using System.Drawing.Imaging;
 using System.IO;
+using System.Runtime.CompilerServices;
+using System.Text;
 
 namespace Xceed.Drawing
 {
   public static class SvgToPngConverter
   {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
   }
 }

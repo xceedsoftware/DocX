@@ -14,7 +14,6 @@
   *************************************************************************************/
 
 
-
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -1579,6 +1578,19 @@ namespace Xceed.Document.NET
 
       _runs = this.Xml.Descendants( XName.Get( "r", Document.w.NamespaceName ) ).Reverse().Take( newRuns.Count() ).ToList();
 
+      this.NeedRefreshIndexes();
+
+      return this;
+    }
+
+    internal Paragraph AppendOMath( XElement oMathElement )
+    {
+      if( oMathElement == null )
+      {
+        return this;
+      }
+
+      this.Xml.Add( oMathElement );
       this.NeedRefreshIndexes();
 
       return this;
@@ -3382,17 +3394,10 @@ namespace Xceed.Document.NET
           if( !tXElementFilled )
           {
             this.ReplaceAtBookmark_Core( text, r, formatting );
-            if( formatting != null )
-            {
-              var rPr = r.Element( XName.Get( "rPr", Document.w.NamespaceName ) );
-              if( rPr != null )
-              {
-                rPr.Remove();
-              }
-            }
             tXElementFilled = true;
           }
-          tXElement.Remove();
+
+          r.Remove();
         }
       }
     }
@@ -3519,6 +3524,17 @@ namespace Xceed.Document.NET
         border.SetAttributeValue( XName.Get( "color", Document.w.NamespaceName ), color.HasValue ? color.Value.ToHex() : "auto" );
       }
     }
+
+
+
+
+
+
+
+
+
+
+
 
     #endregion
 
@@ -3826,6 +3842,21 @@ namespace Xceed.Document.NET
 
       return theOne;
     }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     internal static bool CanReadXml( XElement xml )
     {
@@ -4583,7 +4614,7 @@ namespace Xceed.Document.NET
 
     private void ReplaceAtBookmark_Core( string text, XElement bookmark, Formatting formatting = null )
     {
-      var xElementList = HelperFunctions.FormatInput( text, ( formatting != null ) ? formatting.Xml : null );
+      var xElementList = HelperFunctions.FormatInput( text, ( formatting != null ) ? formatting.Xml : bookmark.Descendants( Document.w + "rPr").FirstOrDefault() /* Preserve previous Style */ );
       bookmark.AddAfterSelf( xElementList );
 
       _runs = this.Xml.Descendants( XName.Get( "r", Document.w.NamespaceName ) ).ToList();
@@ -4740,7 +4771,8 @@ namespace Xceed.Document.NET
       // If the formatting matches, do the replace.
       if( formattingMatch )
       {
-        //perform RegEx substitutions. Only named groups are not supported. Everything else is supported. However character escapes are not covered.
+        // perform RegEx substitutions. Only named groups are not supported. Everything
+        // else is supported. However character escapes are not covered.
         if( replaceTextOptions.UseRegExSubstitutions && !string.IsNullOrEmpty( replaceTextOptions.NewValue ) )
         {
           replaceTextOptions.NewValue = replaceTextOptions.NewValue.Replace( "$&", singleMatch.Value );
@@ -4793,6 +4825,7 @@ namespace Xceed.Document.NET
       var singleMatchIndexInFullText = ( replaceTextOptions.StartIndex < 0 )
                                      ? singleMatch.Index
                                      : ( this.StartIndex < replaceTextOptions.StartIndex ) ? singleMatch.Index + Math.Abs( this.StartIndex - replaceTextOptions.StartIndex ) : singleMatch.Index;
+
 
       if( replaceTextOptions.FormattingToMatch != null )
       {
@@ -4857,6 +4890,7 @@ namespace Xceed.Document.NET
       var singleMatchIndexInFullText = ( replaceTextOptions.StartIndex < 0 )
                                      ? singleMatch.Index
                                      : ( this.StartIndex < replaceTextOptions.StartIndex ) ? singleMatch.Index + Math.Abs( this.StartIndex - replaceTextOptions.StartIndex ) : singleMatch.Index;
+
 
       // Does the user want to match formatting?
       if( replaceTextOptions.FormattingToMatch != null )
@@ -4936,17 +4970,6 @@ namespace Xceed.Document.NET
 
       return false;
     }
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -5557,14 +5580,7 @@ namespace Xceed.Document.NET
         }
       }
 
-      return
-      (
-          new XElement[]
-          {
-                    splitLeft,
-                    splitRight
-          }
-      );
+      return new XElement[] { splitLeft, splitRight };
     }
 
     #endregion

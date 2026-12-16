@@ -76,6 +76,7 @@ namespace Xceed.Words.NET.Examples
 
 
 
+
         // Create the data.
         var canada = ChartData.CreateCanadaExpenses();
         var usa = ChartData.CreateUSAExpenses();
@@ -98,12 +99,26 @@ namespace Xceed.Words.NET.Examples
         c.AddSeries( s3 );
 
         // Insert the chart into the document.
-        document.InsertParagraph( "Expenses(M$) for selected categories per country" ).FontSize( 15 ).SpacingAfter( 10d );
+        document.InsertParagraph( "Average monthly household spending by category (US$)" ).FontSize( 15 ).SpacingAfter( 10d );
         document.InsertChart( c, 350f, 550f );
 
         document.Save();
         Console.WriteLine( "\tCreated: BarChart.docx\n" );
       }
+    }
+
+    public static void LineChart_StraightLines()
+    {
+
+
+
+
+
+
+
+
+
+      // This option is available when you buy Xceed Words for .NET from https://xceed.com/xceed-words-for-net/.
     }
 
     public static void LineChart()
@@ -118,6 +133,7 @@ namespace Xceed.Words.NET.Examples
 
         // Create a line chart.
         var c = document.AddChart<LineChart>();
+
 
 
         c.AddLegend( ChartLegendPosition.Left, false );
@@ -140,6 +156,9 @@ namespace Xceed.Words.NET.Examples
         s2.Color = Color.Blue;
         s2.Bind( usa, "Category", "Expenses" );
 
+        // new feature: [3090] draw straight line segments instead of smoothed curves
+        s2.Smooth = false;
+
         c.AddSeries( s2 );
 
         var s3 = new LineSeries( "Canada" );
@@ -148,7 +167,7 @@ namespace Xceed.Words.NET.Examples
         c.AddSeries( s3 );
 
         // Insert chart into document
-        document.InsertParagraph( "Expenses(M$) for selected categories per country" ).FontSize( 15 ).SpacingAfter( 10d );
+        document.InsertParagraph( "Average monthly household spending by category (US$)" ).FontSize( 15 ).SpacingAfter( 10d );
         document.InsertChart( c );
         document.Save();
 
@@ -179,7 +198,7 @@ namespace Xceed.Words.NET.Examples
         c.AddSeries( s1 );
 
         // Insert chart into document
-        document.InsertParagraph( "Expenses(M$) for selected categories in Brazil" ).FontSize( 15 ).SpacingAfter( 10d );
+        document.InsertParagraph( "Brazil - average monthly household spending by category (US$)" ).FontSize( 15 ).SpacingAfter( 10d );
         document.InsertChart( c );
 
         document.Save();
@@ -310,7 +329,7 @@ namespace Xceed.Words.NET.Examples
         c.AddSeries( s1 );
 
         // Insert chart into document
-        document.InsertParagraph( "Expenses(M$) for selected categories in Brazil" ).FontSize( 15 ).SpacingAfter( 10d );
+        document.InsertParagraph( "Brazil - average monthly household spending by category (US$)" ).FontSize( 15 ).SpacingAfter( 10d );
         document.InsertChart( c );
 
         document.Save();
@@ -381,6 +400,8 @@ namespace Xceed.Words.NET.Examples
 
     public static void Combo()
     {
+
+
 
 
 

@@ -343,6 +343,16 @@ namespace Xceed.Words.NET.Examples
       }
     }
 
+    public static void MergeParagraphs()
+    {
+
+
+
+
+      // This option is available when you buy Xceed Words for .NET from
+      // https://xceed.com/xceed-words-for-net/.
+    }
+
     public static void AddObjectsFromOtherDocument()
     {
       Console.WriteLine( "\tAddObjectsFromOtherDocument()" );

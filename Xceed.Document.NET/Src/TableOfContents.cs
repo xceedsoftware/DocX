@@ -32,7 +32,7 @@ namespace Xceed.Document.NET
     private const int RightTabPos = 9010;
 
 
-#endregion
+    #endregion
 
     #region Internal Methods
 
@@ -74,7 +74,10 @@ namespace Xceed.Document.NET
 
 
 
-    internal static Dictionary<TableOfContentsSwitches, string> BuildTOCSwitchesDictionary( TableOfContentsSwitches switches, int maxIncludeLevel = 3)
+
+
+
+    internal static Dictionary<TableOfContentsSwitches, string> BuildTOCSwitchesDictionary( TableOfContentsSwitches switches, int maxIncludeLevel = 3 )
     {
       var dict = new Dictionary<TableOfContentsSwitches, string>();
 
@@ -190,7 +193,7 @@ namespace Xceed.Document.NET
       return document._styles.Descendants().Any( x => x.Name.Equals( Document.w + "style" ) && ( x.Attribute( Document.w + "type" ) == null || x.Attribute( Document.w + "type" ).Value.Equals( type ) ) && x.Attribute( Document.w + "styleId" ) != null && x.Attribute( Document.w + "styleId" ).Value.Equals( value ) );
     }
 
-    private static string BuildSwitchString( IDictionary<TableOfContentsSwitches, string> switchesDictionray)
+    private static string BuildSwitchString( IDictionary<TableOfContentsSwitches, string> switchesDictionray )
     {
       var switchString = "TOC";
 
@@ -198,14 +201,20 @@ namespace Xceed.Document.NET
       {
         switchString += " " + entry.Key.EnumDescription();
 
-        if( !string.IsNullOrEmpty( entry.Value )
-          && (entry.Key != TableOfContentsSwitches.H)
-          && ( entry.Key != TableOfContentsSwitches.U )
-          && ( entry.Key != TableOfContentsSwitches.W )
-          && ( entry.Key != TableOfContentsSwitches.X )
-          && ( entry.Key != TableOfContentsSwitches.Z ) )
+        if( !string.IsNullOrEmpty( entry.Value ) )
         {
-          switchString += " \"" + entry.Value + "\"";
+          if( entry.Key == TableOfContentsSwitches.F )
+          {
+            switchString += " " + entry.Value;
+          }
+          else if( ( entry.Key != TableOfContentsSwitches.H )
+                && ( entry.Key != TableOfContentsSwitches.U )
+                && ( entry.Key != TableOfContentsSwitches.W )
+                && ( entry.Key != TableOfContentsSwitches.X )
+                && ( entry.Key != TableOfContentsSwitches.Z ) )
+          {
+            switchString += " \"" + entry.Value + "\"";
+          }
         }
       }
 

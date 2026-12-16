@@ -41,9 +41,45 @@ namespace Xceed.Document.NET
 
     #region Public Properties
 
+    // [TASK 3525] Backing store for the unified Series collection (previously a private field in every
+    // concrete chart). ComboChart does not use this - it overrides Series with its own aggregation.
+    private List<BaseSeries> _series;
+
     public virtual List<BaseSeries> Series
     {
-      get;
+      get
+      {
+        if( _series == null )
+        {
+          _series = new List<BaseSeries>();
+
+          var chart = this.GetChartTypeXElement();
+          var seriesElements = chart?.Elements( this.SeriesElementName );
+          if( seriesElements != null )
+          {
+            foreach( var element in seriesElements )
+            {
+              var serie = this.CreateSeries( element );
+              if( serie != null )
+              {
+                serie.PackagePart = this.PackagePart;
+                _series.Add( serie );
+              }
+            }
+          }
+        }
+        return _series;
+      }
+    }
+
+    protected virtual XName SeriesElementName
+    {
+      get { return XName.Get( "ser", Document.c.NamespaceName ); }
+    }
+
+    protected virtual BaseSeries CreateSeries( XElement element )
+    {
+      return null;
     }
 
     public virtual Int16 MaxSeriesCount
@@ -302,6 +338,7 @@ namespace Xceed.Document.NET
     {
       return _plotAreaXml;
     }
+
 
 
 

@@ -310,6 +310,10 @@ namespace Xceed.Document.NET
 
 
 
+
+
+
+
     internal XElement GetAbstractNum( int numId )
     {
       return HelperFunctions.GetAbstractNum( this.Document, numId.ToString() );
@@ -324,9 +328,52 @@ namespace Xceed.Document.NET
       switch( listType )
       {
         case ListItemType.Bulleted:
-          return HelperFunctions.DecompressXMLResource( HelperFunctions.GetResources( ResourceType.NumberingBullet ) );
+          return HelperFunctions.DecompressXMLResource( HelperFunctions.GetResources( ResourceType.ListStyleBulletDefault ) );
         case ListItemType.Numbered:
           return HelperFunctions.DecompressXMLResource( HelperFunctions.GetResources( ResourceType.NumberingDecimal ) );
+        case ListItemType.BulletedCircle:
+          return HelperFunctions.DecompressXMLResource( HelperFunctions.GetResources( ResourceType.ListStyleBulletCircle ) );
+        case ListItemType.BulletedSquare:
+          return HelperFunctions.DecompressXMLResource( HelperFunctions.GetResources( ResourceType.ListStyleBulletSquare ) );
+        case ListItemType.BulletedDiamond:
+          return HelperFunctions.DecompressXMLResource( HelperFunctions.GetResources( ResourceType.ListStyleBulletDiamond ) );
+        case ListItemType.BulletedArrow:
+          return HelperFunctions.DecompressXMLResource( HelperFunctions.GetResources( ResourceType.ListStyleBulletArrow ) );
+        case ListItemType.BulletedTick:
+          return HelperFunctions.DecompressXMLResource( HelperFunctions.GetResources( ResourceType.ListStyleBulletTick ) );
+
+        case ListItemType.NumberDefault:
+          return HelperFunctions.DecompressXMLResource( HelperFunctions.GetResources( ResourceType.ListStyleNumberDefault ) );
+        case ListItemType.NumberParenthesis:
+          return HelperFunctions.DecompressXMLResource( HelperFunctions.GetResources( ResourceType.ListStyleNumberParenthesis ) );
+        case ListItemType.NumberUpperRomanDot:
+          return HelperFunctions.DecompressXMLResource( HelperFunctions.GetResources( ResourceType.ListStyleNumberUpperRomanDot ) );
+        case ListItemType.NumberLowerRomanDot:
+          return HelperFunctions.DecompressXMLResource( HelperFunctions.GetResources( ResourceType.ListStyleNumberLowerRomanDot ) );
+        case ListItemType.NumberUpperLetterDot:
+          return HelperFunctions.DecompressXMLResource( HelperFunctions.GetResources( ResourceType.ListStyleNumberUpperLetterDot ) );
+        case ListItemType.NumberLowerLetterDot:
+          return HelperFunctions.DecompressXMLResource( HelperFunctions.GetResources( ResourceType.ListStyleNumberLowerLetterDot ) );
+        case ListItemType.NumberLowerLetterParenthesis:
+          return HelperFunctions.DecompressXMLResource( HelperFunctions.GetResources( ResourceType.ListStyleNumberLowerLetterParenthesis ) );
+
+        case ListItemType.OutineNumber:
+          return HelperFunctions.DecompressXMLResource( HelperFunctions.GetResources( ResourceType.ListStyleOutineNumber ) );
+        case ListItemType.OutlineLegal:
+          return HelperFunctions.DecompressXMLResource( HelperFunctions.GetResources( ResourceType.ListStyleOutineLegal ) );
+        case ListItemType.OutlineHeadingsArticleSection:
+          this.Document.AddDefaultListHeadings();
+          return HelperFunctions.DecompressXMLResource( HelperFunctions.GetResources( ResourceType.ListStyleHeadingsArticleSection ) );
+        case ListItemType.OutlineHeadingsLegal:
+          this.Document.AddDefaultListHeadings();
+          return HelperFunctions.DecompressXMLResource( HelperFunctions.GetResources( ResourceType.ListStyleHeadingsLegal ) );
+        case ListItemType.OutlineHeadingsNumbers:
+          this.Document.AddDefaultListHeadings();
+          return HelperFunctions.DecompressXMLResource( HelperFunctions.GetResources( ResourceType.ListStyleHeadingsNumbers ) );
+        case ListItemType.OutlineHeadingsChapter:
+          this.Document.AddDefaultListHeadings();
+          return HelperFunctions.DecompressXMLResource( HelperFunctions.GetResources( ResourceType.ListStyleHeadingsChapter ) );
+
         default:
           throw new InvalidOperationException( string.Format( "Unable to deal with ListItemType: {0}.", listType.ToString() ) );
       }
@@ -343,6 +390,9 @@ namespace Xceed.Document.NET
         }
       }
     }
+
+
+
 
 
 
@@ -460,6 +510,9 @@ namespace Xceed.Document.NET
 
       abstractNumTemplate = listTemplate.Descendants().Single( d => d.Name.LocalName == "abstractNum" );
       abstractNumTemplate.SetAttributeValue( Document.w + "abstractNumId", abstractNumId );
+      abstractNumTemplate.Descendants( Document.w + "nsid").FirstOrDefault()?.SetAttributeValue( Document.w + "val", List.GetRandomHexNumber() );
+      abstractNumTemplate.Descendants( Document.w + "tmpl" ).FirstOrDefault()?.SetAttributeValue( Document.w + "val", List.GetRandomHexNumber() ) ;
+
     }
 
     private void UpdateNumberingForLevelStartNumber( int iLevel, int start )

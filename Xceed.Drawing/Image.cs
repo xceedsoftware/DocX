@@ -14,7 +14,6 @@
   *************************************************************************************/
 
 
-
 #if NET5
 using SkiaSharp;
 using System;
@@ -158,13 +157,57 @@ namespace Xceed.Drawing
     {
 #if NET5
       stream.Position = 0;
-      return new Image( SKImage.FromEncodedData( stream ) );
-      //var skBitmap = SKBitmap.Decode( new SKManagedStream( stream ) );
-      //return new Image( SKImage.FromBitmap( skBitmap ) );
+      var skImage = SKImage.FromEncodedData( stream );
+      return ( skImage != null ) ? new Image( skImage ) : null;
 #else
-      return new Image( System.Drawing.Image.FromStream( stream ) );
+      var systemImage = System.Drawing.Image.FromStream( stream );
+
+      if( systemImage is System.Drawing.Imaging.Metafile )
+      {
+        systemImage = Image.RasterizeMetafile( systemImage );
+      }
+
+      return new Image( systemImage );
 #endif
     }
+
+#if !NET5
+    private static System.Drawing.Image RasterizeMetafile( System.Drawing.Image metafile )
+    {
+      var scale = 1f;
+      var largestSide = Math.Max( metafile.Width, metafile.Height );
+      if( ( largestSide > 0 ) && ( largestSide < 1200 ) )
+      {
+        scale = 1200f / largestSide;
+      }
+
+      var width = Math.Max( 1, (int)( metafile.Width * scale ) );
+      var height = Math.Max( 1, (int)( metafile.Height * scale ) );
+
+      using( var bitmap = new System.Drawing.Bitmap( width, height, System.Drawing.Imaging.PixelFormat.Format32bppArgb ) )
+      {
+        bitmap.SetResolution( metafile.HorizontalResolution * scale, metafile.VerticalResolution * scale );
+
+        using( var graphics = System.Drawing.Graphics.FromImage( bitmap ) )
+        {
+          graphics.Clear( System.Drawing.Color.Transparent );
+          graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+          graphics.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
+          graphics.DrawImage( metafile, 0, 0, width, height );
+        }
+
+        metafile.Dispose();
+
+        // The stream must stay alive as long as the image exists (GDI+ requirement),
+        // so it is intentionally not disposed here.
+        var pngStream = new System.IO.MemoryStream();
+        bitmap.Save( pngStream, System.Drawing.Imaging.ImageFormat.Png );
+        pngStream.Position = 0;
+
+        return System.Drawing.Image.FromStream( pngStream );
+      }
+    }
+#endif
 
     public static Image FromFile( string file )
     {
@@ -177,9 +220,35 @@ namespace Xceed.Drawing
 
     public static string DetectFormat( Stream stream )
     {
-      using( var image = Image.FromStream( stream ) )
+      if( stream == null )
       {
-        return image.DetectFormat();
+        throw new ArgumentNullException( "stream" );
+      }
+      if( !stream.CanRead || !stream.CanSeek )
+      {
+        throw new ArgumentException( "The stream must be readable and seekable.", "stream" );
+      }
+      // Detection only inspects the content, so the caller gets its stream back open and where it was.
+      var startPosition = stream.Position;
+      try
+      {
+        stream.Position = 0;
+#if NET5
+        // SKCodec.Create takes ownership of the stream it is given, so it gets a wrapper it may close.
+        using( var codec = SKCodec.Create( new Xceed.Drawing.NonClosingStream( stream ) ) )
+        {
+          return ( codec != null ) ? codec.EncodedFormat.ToString() : null;
+        }
+#else
+        using( var image = Image.FromStream( stream ) )
+        {
+          return image.DetectFormat();
+        }
+#endif
+      }
+      finally
+      {
+        stream.Position = startPosition;
       }
     }
 
@@ -222,6 +291,85 @@ namespace Xceed.Drawing
 #endif
     }
 
+    public static Image ComposeSignatureLine( Image signatureLinePlaceholder, Image signature, string signerText )
+    {
+      if( signature == null )
+      {
+        return signatureLinePlaceholder;
+      }
+
+      if( signatureLinePlaceholder == null )
+      {
+        return signature;
+      }
+
+#if NET5
+      return signature;
+#else
+      try
+      {
+        var canvasWidth = Math.Max( signatureLinePlaceholder.Width, 900 );
+        var canvasHeight = Math.Max( signatureLinePlaceholder.Height, (int)( canvasWidth * ( (float)signatureLinePlaceholder.Height / Math.Max( 1, signatureLinePlaceholder.Width ) ) ) );
+
+        using( var bitmap = new System.Drawing.Bitmap( canvasWidth, canvasHeight, System.Drawing.Imaging.PixelFormat.Format32bppArgb ) )
+        {
+          using( var graphics = System.Drawing.Graphics.FromImage( bitmap ) )
+          {
+            graphics.Clear( System.Drawing.Color.Transparent );
+            graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+            graphics.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
+            graphics.PixelOffsetMode = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
+            graphics.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
+
+            // Background: the signature line placeholder ("X" and its line).
+            graphics.DrawImage( signatureLinePlaceholder.Value, 0, 0, canvasWidth, canvasHeight );
+
+            var lineY = canvasHeight * 0.52f;
+            var signatureMaxWidth = canvasWidth * 0.74f;
+            var signatureMaxHeight = lineY * 0.88f;
+
+            // Keep the aspect ratio of the signature.
+            var signatureRatio = (float)signature.Width / Math.Max( 1, signature.Height );
+            var signatureHeight = signatureMaxHeight;
+            var signatureWidth = signatureHeight * signatureRatio;
+            if( signatureWidth > signatureMaxWidth )
+            {
+              signatureWidth = signatureMaxWidth;
+              signatureHeight = signatureWidth / signatureRatio;
+            }
+
+            // Placed after the "X", sitting on the line.
+            var signatureX = canvasWidth * 0.14f;
+            var signatureY = lineY - signatureHeight;
+            graphics.DrawImage( signature.Value, signatureX, signatureY, signatureWidth, signatureHeight );
+
+            // The signer name, under the line.
+            if( !string.IsNullOrEmpty( signerText ) )
+            {
+              var fontSize = Math.Max( 6f, canvasHeight * 0.085f );
+              using( var font = new System.Drawing.Font( "Arial", fontSize, System.Drawing.GraphicsUnit.Pixel ) )
+              using( var brush = new System.Drawing.SolidBrush( System.Drawing.Color.Black ) )
+              {
+                graphics.DrawString( signerText, font, brush, canvasWidth * 0.14f, lineY + ( canvasHeight * 0.16f ) );
+              }
+            }
+          }
+
+          // The stream must stay alive as long as the image exists (GDI+ requirement).
+          var pngStream = new System.IO.MemoryStream();
+          bitmap.Save( pngStream, System.Drawing.Imaging.ImageFormat.Png );
+          pngStream.Position = 0;
+
+          return new Image( System.Drawing.Image.FromStream( pngStream ) );
+        }
+      }
+      catch( Exception )
+      {
+        return signature;
+      }
+#endif
+    }
+
     public static MemoryStream CompressJPEG( Image image, int quality )
     {
       if( image == null )
@@ -242,7 +390,7 @@ namespace Xceed.Drawing
       imageCodecInfo = Image.GetEncoderInfo( "image/jpeg" );
       encoder = System.Drawing.Imaging.Encoder.Quality;
       encoderParameters = new System.Drawing.Imaging.EncoderParameters( 1 );
-      encoderParameter = new System.Drawing.Imaging.EncoderParameter( encoder, ( long )quality );
+      encoderParameter = new System.Drawing.Imaging.EncoderParameter( encoder, (long)quality );
       encoderParameters.Param[ 0 ] = encoderParameter;
 
       var memoryStream = new System.IO.MemoryStream();

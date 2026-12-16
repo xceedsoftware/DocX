@@ -29,6 +29,10 @@ using System.Collections.Generic;
 
 namespace Xceed.Words.NET.Examples
 {
+  // Average monthly household spending by category (US$), per country.
+  // The same six categories are used by every series so the Bar / Line / Radar / Area
+  // charts line up and compare cleanly. "Housing" is listed first and is each country's
+  // largest line item, which is why the per-point "Highest" label on point 0 is meaningful.
   internal class ChartData
   {
     public string Category
@@ -52,10 +56,12 @@ namespace Xceed.Words.NET.Examples
     {
       var canada = new List<ChartData>
       {
-        new ChartData() { Category = "Food", Expenses = 100, Budget = 115 },
-        new ChartData() { Category = "Housing", Expenses = 120, Budget = 135 },
-        new ChartData() { Category = "Transportation", Expenses = 140, Budget = 140 },
-        new ChartData() { Category = "Health Care", Expenses = 150, Budget = 165 }
+        new ChartData() { Category = "Housing", Expenses = 1480, Budget = 1550 },
+        new ChartData() { Category = "Food", Expenses = 690, Budget = 720 },
+        new ChartData() { Category = "Transportation", Expenses = 540, Budget = 580 },
+        new ChartData() { Category = "Healthcare", Expenses = 360, Budget = 400 },
+        new ChartData() { Category = "Education", Expenses = 470, Budget = 500 },
+        new ChartData() { Category = "Entertainment", Expenses = 390, Budget = 430 }
       };
       return canada;
     }
@@ -64,10 +70,12 @@ namespace Xceed.Words.NET.Examples
     {
       var usa = new List<ChartData>
       {
-        new ChartData() { Category = "Food", Expenses = 200, Budget = 210 },
-        new ChartData() { Category = "Housing", Expenses = 150, Budget = 160 },
-        new ChartData() { Category = "Transportation", Expenses = 110, Budget = 125 },
-        new ChartData() { Category = "Health Care", Expenses = 100, Budget = 120 }
+        new ChartData() { Category = "Housing", Expenses = 1800, Budget = 1900 },
+        new ChartData() { Category = "Food", Expenses = 760, Budget = 800 },
+        new ChartData() { Category = "Transportation", Expenses = 590, Budget = 640 },
+        new ChartData() { Category = "Healthcare", Expenses = 1120, Budget = 1200 },
+        new ChartData() { Category = "Education", Expenses = 520, Budget = 560 },
+        new ChartData() { Category = "Entertainment", Expenses = 410, Budget = 450 }
       };
       return usa;
     }
@@ -76,15 +84,22 @@ namespace Xceed.Words.NET.Examples
     {
       var brazil = new List<ChartData>
       {
-        new ChartData() { Category = "Food", Expenses = 125, Budget = 155 },
-        new ChartData() { Category = "Housing", Expenses = 80, Budget = 120 },
-        new ChartData() { Category = "Transportation", Expenses = 110, Budget = 200 },
-        new ChartData() { Category = "Health Care", Expenses = 60, Budget = 64 }
+        new ChartData() { Category = "Housing", Expenses = 880, Budget = 950 },
+        new ChartData() { Category = "Food", Expenses = 610, Budget = 660 },
+        new ChartData() { Category = "Transportation", Expenses = 420, Budget = 470 },
+        new ChartData() { Category = "Healthcare", Expenses = 240, Budget = 280 },
+        new ChartData() { Category = "Education", Expenses = 300, Budget = 340 },
+        new ChartData() { Category = "Entertainment", Expenses = 330, Budget = 360 }
       };
       return brazil;
     }
   }
 
+  // Product-portfolio (BCG-style) bubble data. Each series is a business line; each point is a
+  // product. X = market growth rate (%), Y = profit margin (%), bubble size = annual revenue (US$K).
+  // The four series form recognisable clusters: Cloud = stars (high growth, high margin),
+  // Enterprise = cash cows (low growth, high margin), Consumer = question marks (high growth,
+  // low margin), Hardware = mature / low-margin.
   internal class BubbleData
   {
     public double XValue { get; set; }
@@ -95,82 +110,64 @@ namespace Xceed.Words.NET.Examples
     {
       return new Dictionary<string, List<BubbleData>>()
         {
-            { "Fresh Fruits", GenerateFreshFruitsData() },
-            { "Fresh Vegetables", GenerateFreshVegetablesData() },
-            { "Nuts", GenerateNutsData() },
-            { "Tofu", GenerateTofuData() }
+            { "Cloud Services", GenerateCloudData() },
+            { "Enterprise Software", GenerateEnterpriseData() },
+            { "Consumer Apps", GenerateConsumerData() },
+            { "Hardware", GenerateHardwareData() }
         };
     }
 
-    private static List<BubbleData> GenerateFreshFruitsData()
+    private static List<BubbleData> GenerateCloudData()
     {
       return new List<BubbleData>
         {
-            new BubbleData { XValue = 1.2, YValue = 30.5, BubbleSize = 1200 },
-            new BubbleData { XValue = 2.4, YValue = 25.7, BubbleSize = 300 },
-            new BubbleData { XValue = 3.6, YValue = 50.8, BubbleSize = 5000 },
-            new BubbleData { XValue = 4.5, YValue = 45.0, BubbleSize = 400 },
-            new BubbleData { XValue = 5.0, YValue = 60.5, BubbleSize = 750 },
-            new BubbleData { XValue = 6.8, YValue = 38.4, BubbleSize = 1800 },
-            new BubbleData { XValue = 7.3, YValue = 20.5, BubbleSize = 100 },
-            new BubbleData { XValue = 8.1, YValue = 70.0, BubbleSize = 6000 },
-            new BubbleData { XValue = 9.4, YValue = 55.2, BubbleSize = 220 },
-            new BubbleData { XValue = 10.0, YValue = 48.3, BubbleSize = 900 }
+            new BubbleData { XValue = 30, YValue = 33, BubbleSize = 5200 },
+            new BubbleData { XValue = 32, YValue = 28, BubbleSize = 4200 },
+            new BubbleData { XValue = 28, YValue = 31, BubbleSize = 3100 },
+            new BubbleData { XValue = 35, YValue = 22, BubbleSize = 2600 },
+            new BubbleData { XValue = 25, YValue = 26, BubbleSize = 1800 }
         };
     }
 
-    private static List<BubbleData> GenerateFreshVegetablesData()
+    private static List<BubbleData> GenerateEnterpriseData()
     {
       return new List<BubbleData>
         {
-            new BubbleData { XValue = 1.1, YValue = 20.0, BubbleSize = 150 },
-            new BubbleData { XValue = 2.6, YValue = 35.5, BubbleSize = 850 },
-            new BubbleData { XValue = 3.3, YValue = 40.7, BubbleSize = 2300 },
-            new BubbleData { XValue = 4.9, YValue = 55.1, BubbleSize = 600 },
-            new BubbleData { XValue = 5.7, YValue = 29.9, BubbleSize = 950 },
-            new BubbleData { XValue = 6.4, YValue = 63.5, BubbleSize = 1200 },
-            new BubbleData { XValue = 7.1, YValue = 25.3, BubbleSize = 400 },
-            new BubbleData { XValue = 8.6, YValue = 50.0, BubbleSize = 5300 },
-            new BubbleData { XValue = 9.3, YValue = 38.7, BubbleSize = 1600 },
-            new BubbleData { XValue = 10.0, YValue = 48.2, BubbleSize = 720 }
+            new BubbleData { XValue = 8, YValue = 35, BubbleSize = 6000 },
+            new BubbleData { XValue = 5, YValue = 40, BubbleSize = 5400 },
+            new BubbleData { XValue = 6, YValue = 38, BubbleSize = 4800 },
+            new BubbleData { XValue = 11, YValue = 30, BubbleSize = 3600 },
+            new BubbleData { XValue = 9, YValue = 33, BubbleSize = 2900 }
         };
     }
 
-    private static List<BubbleData> GenerateNutsData()
+    private static List<BubbleData> GenerateConsumerData()
     {
       return new List<BubbleData>
         {
-            new BubbleData { XValue = 2.0, YValue = 45.5, BubbleSize = 500 },
-            new BubbleData { XValue = 3.5, YValue = 32.8, BubbleSize = 1000 },
-            new BubbleData { XValue = 4.1, YValue = 60.3, BubbleSize = 2200 },
-            new BubbleData { XValue = 5.0, YValue = 75.6, BubbleSize = 3800 },
-            new BubbleData { XValue = 6.2, YValue = 55.2, BubbleSize = 450 },
-            new BubbleData { XValue = 7.8, YValue = 40.9, BubbleSize = 1200 },
-            new BubbleData { XValue = 8.3, YValue = 63.7, BubbleSize = 5400 },
-            new BubbleData { XValue = 9.0, YValue = 28.5, BubbleSize = 300 },
-            new BubbleData { XValue = 10.4, YValue = 50.2, BubbleSize = 220 },
-            new BubbleData { XValue = 11.1, YValue = 65.8, BubbleSize = 1700 }
+            new BubbleData { XValue = 41, YValue = 15, BubbleSize = 1500 },
+            new BubbleData { XValue = 38, YValue = 12, BubbleSize = 1200 },
+            new BubbleData { XValue = 36, YValue = 11, BubbleSize = 2100 },
+            new BubbleData { XValue = 33, YValue = 9, BubbleSize = 800 },
+            new BubbleData { XValue = 29, YValue = 7, BubbleSize = 600 }
         };
     }
 
-    private static List<BubbleData> GenerateTofuData()
+    private static List<BubbleData> GenerateHardwareData()
     {
       return new List<BubbleData>
         {
-            new BubbleData { XValue = 1.5, YValue = 28.2, BubbleSize = 140 },
-            new BubbleData { XValue = 2.9, YValue = 35.4, BubbleSize = 600 },
-            new BubbleData { XValue = 3.7, YValue = 48.7, BubbleSize = 1800 },
-            new BubbleData { XValue = 4.8, YValue = 60.1, BubbleSize = 2600 },
-            new BubbleData { XValue = 5.6, YValue = 55.0, BubbleSize = 3200 },
-            new BubbleData { XValue = 6.9, YValue = 38.6, BubbleSize = 550 },
-            new BubbleData { XValue = 7.4, YValue = 48.5, BubbleSize = 1100 },
-            new BubbleData { XValue = 8.0, YValue = 70.2, BubbleSize = 5000 },
-            new BubbleData { XValue = 9.2, YValue = 40.4, BubbleSize = 850 },
-            new BubbleData { XValue = 10.8, YValue = 60.8, BubbleSize = 180 }
+            new BubbleData { XValue = 15, YValue = 19, BubbleSize = 3800 },
+            new BubbleData { XValue = 12, YValue = 16, BubbleSize = 3000 },
+            new BubbleData { XValue = 7, YValue = 14, BubbleSize = 2400 },
+            new BubbleData { XValue = 10, YValue = 12, BubbleSize = 1600 },
+            new BubbleData { XValue = 5, YValue = 9, BubbleSize = 900 }
         };
     }
   }
 
+  // Hierarchical revenue (US$M) by Region -> Country -> Sales channel. Leaf nodes carry the size;
+  // parent rings are summed automatically by the chart, producing a clean three-ring sunburst.
   internal class SunburstData
   {
     public string Point { get; set; }
@@ -187,74 +184,73 @@ namespace Xceed.Words.NET.Examples
     {
       var sunburstData = new List<SunburstData>
         {
-            new SunburstData("Branch 1")
+            new SunburstData("Americas")
             {
                 Children = new List<SunburstData>
                 {
-                    new SunburstData("Stem 1")
+                    new SunburstData("United States")
                     {
                         Children = new List<SunburstData>
                         {
-                            new SunburstData("Leaf 1", 22),
-                            new SunburstData("Leaf 2", 12),
-                            new SunburstData("Leaf 3", 18),
+                            new SunburstData("Online", 320),
+                            new SunburstData("Retail", 210),
                         }
                     },
-                    new SunburstData("Stem 2")
+                    new SunburstData("Canada")
                     {
                         Children = new List<SunburstData>
                         {
-                            new SunburstData("Leaf 4", 87),
-                            new SunburstData("Leaf 5", 88),
+                            new SunburstData("Online", 95),
+                            new SunburstData("Retail", 70),
                         }
                     },
-                    new SunburstData("Leaf 6", 17),
-                    new SunburstData("Leaf 7", 14),
+                    new SunburstData("Brazil", 130),
                 }
             },
-            new SunburstData("Branch 2")
+            new SunburstData("EMEA")
             {
                 Children = new List<SunburstData>
                 {
-                    new SunburstData("Stem 3")
+                    new SunburstData("Germany")
                     {
                         Children = new List<SunburstData>
                         {
-                            new SunburstData("Leaf 8", 25),
+                            new SunburstData("Online", 150),
+                            new SunburstData("Retail", 120),
                         }
                     },
-                    new SunburstData("Leaf 9", 16),
-                    new SunburstData("Stem 4")
+                    new SunburstData("United Kingdom")
                     {
                         Children = new List<SunburstData>
                         {
-                            new SunburstData("Leaf 10", 24),
-                            new SunburstData("Leaf 11", 89),
+                            new SunburstData("Online", 135),
+                            new SunburstData("Retail", 98),
                         }
                     },
+                    new SunburstData("France", 110),
                 }
             },
-            new SunburstData("Branch 3")
+            new SunburstData("APAC")
             {
                 Children = new List<SunburstData>
                 {
-                    new SunburstData("Stem 5")
+                    new SunburstData("China")
                     {
                         Children = new List<SunburstData>
                         {
-                            new SunburstData("Leaf 12", 16),
-                            new SunburstData("Leaf 13", 19),
+                            new SunburstData("Online", 270),
+                            new SunburstData("Retail", 185),
                         }
                     },
-                    new SunburstData("Stem 6")
+                    new SunburstData("Japan")
                     {
                         Children = new List<SunburstData>
                         {
-                            new SunburstData("Leaf 14", 86),
-                            new SunburstData("Leaf 15", 23),
+                            new SunburstData("Online", 125),
+                            new SunburstData("Retail", 92),
                         }
                     },
-                    new SunburstData("Leaf 16", 21),
+                    new SunburstData("India", 145),
                 }
             }
         };
@@ -263,6 +259,9 @@ namespace Xceed.Words.NET.Examples
     }
   }
 
+  // Weather observations (daily readings) grouped by climate zone. Each zone forms a distinct,
+  // well-separated cloud of points, so the scatter chart clearly shows four climate "signatures"
+  // in the temperature/humidity plane.
   internal class ScatterData
   {
     public double Temperature { get; set; }
@@ -348,6 +347,9 @@ namespace Xceed.Words.NET.Examples
     }
   }
 
+  // Six quarters of company financials (US$). Revenue rises steadily while expenses grow more
+  // slowly, so the bars climb, the revenue-tendency line trends up, and Net Profit widens - a
+  // clear growth story for the combo chart.
   internal class FinancialReportData
   {
     public string Category
@@ -380,10 +382,12 @@ namespace Xceed.Words.NET.Examples
     {
       var data = new List<FinancialReportData>
         {
-            new FinancialReportData() { Category = "Q1 2023", Revenue = 500000, Expenses = 350000 },
-            new FinancialReportData() { Category = "Q2 2023", Revenue = 550000, Expenses = 400000 },
-            new FinancialReportData() { Category = "Q3 2023", Revenue = 600000, Expenses = 420000 },
-            new FinancialReportData() { Category = "Q4 2023", Revenue = 620000, Expenses = 450000 }
+            new FinancialReportData() { Category = "Q1 2024", Revenue = 480000, Expenses = 360000 },
+            new FinancialReportData() { Category = "Q2 2024", Revenue = 520000, Expenses = 378000 },
+            new FinancialReportData() { Category = "Q3 2024", Revenue = 565000, Expenses = 396000 },
+            new FinancialReportData() { Category = "Q4 2024", Revenue = 610000, Expenses = 415000 },
+            new FinancialReportData() { Category = "Q1 2025", Revenue = 648000, Expenses = 430000 },
+            new FinancialReportData() { Category = "Q2 2025", Revenue = 705000, Expenses = 452000 }
         };
 
       // Calculate Net Profit and Profit Margin
@@ -427,10 +431,10 @@ namespace Xceed.Words.NET.Examples
     {
       return new List<PieData>
         {
-            new PieData() { Category = "Food", Expenses = 100, Budget = 115 },
-            new PieData() { Category = "Housing", Expenses = 120, Budget = 135 },
-            new PieData() { Category = "Transportation", Expenses = 140, Budget = 140 },
-            new PieData() { Category = "Health Care", Expenses = 150, Budget = 165 }
+            new PieData() { Category = "Housing", Expenses = 1480, Budget = 1550 },
+            new PieData() { Category = "Food", Expenses = 690, Budget = 720 },
+            new PieData() { Category = "Transportation", Expenses = 540, Budget = 580 },
+            new PieData() { Category = "Healthcare", Expenses = 360, Budget = 400 }
         };
     }
 
@@ -438,47 +442,58 @@ namespace Xceed.Words.NET.Examples
     {
       return new List<PieData>
         {
-            new PieData() { Category = "Food", Expenses = 200, Budget = 210 },
-            new PieData() { Category = "Housing", Expenses = 150, Budget = 160 },
-            new PieData() { Category = "Transportation", Expenses = 110, Budget = 125 },
-            new PieData() { Category = "Health Care", Expenses = 100, Budget = 120 }
+            new PieData() { Category = "Housing", Expenses = 1800, Budget = 1900 },
+            new PieData() { Category = "Food", Expenses = 760, Budget = 800 },
+            new PieData() { Category = "Transportation", Expenses = 590, Budget = 640 },
+            new PieData() { Category = "Healthcare", Expenses = 1120, Budget = 1200 }
         };
     }
 
+    // Annual budget by department (US$). A few large departments dominate and a tail of smaller
+    // ones rolls into the secondary plot of the bar-of-pie chart.
     public static List<PieData> CreateDepartmentExpenses()
     {
       return new List<PieData>
         {
-            new PieData() { Department = "Engineering", Amount = 450000 },
-            new PieData() { Department = "Marketing", Amount = 320000 },
-            new PieData() { Department = "Sales", Amount = 600000 },
-            new PieData() { Department = "HR", Amount = 180000 },
-            new PieData() { Department = "Finance", Amount = 220000 },
-            new PieData() { Department = "Operations", Amount = 280000 }
+            new PieData() { Department = "Engineering", Amount = 1250000 },
+            new PieData() { Department = "Sales", Amount = 980000 },
+            new PieData() { Department = "Marketing", Amount = 540000 },
+            new PieData() { Department = "Operations", Amount = 420000 },
+            new PieData() { Department = "Customer Support", Amount = 260000 },
+            new PieData() { Department = "Human Resources", Amount = 180000 },
+            new PieData() { Department = "Finance", Amount = 150000 },
+            new PieData() { Department = "Legal", Amount = 90000 }
         };
     }
 
+    // Worldwide smartphone vendor share (%, illustrative). Values sum to ~100 for a clean doughnut.
     public static List<PieData> CreateMarketShare()
     {
       return new List<PieData>
         {
-            new PieData() { Company = "Apple", Percentage = 45.2 },
-            new PieData() { Company = "Samsung", Percentage = 22.7 },
-            new PieData() { Company = "Huawei", Percentage = 12.3 },
-            new PieData() { Company = "Xiaomi", Percentage = 9.8 },
-            new PieData() { Company = "Others", Percentage = 10.0 }
+            new PieData() { Company = "Samsung", Percentage = 20.1 },
+            new PieData() { Company = "Apple", Percentage = 17.3 },
+            new PieData() { Company = "Xiaomi", Percentage = 12.7 },
+            new PieData() { Company = "Oppo", Percentage = 8.6 },
+            new PieData() { Company = "Vivo", Percentage = 7.9 },
+            new PieData() { Company = "Others", Percentage = 33.4 }
         };
     }
 
+    // Annual sales (US$M). The four quarters are the headline slices; the small marketing-driven
+    // extras at the tail are pulled into the secondary plot of the pie-of-pie chart.
     public static List<PieData> CreateQuarterlySales()
     {
       return new List<PieData>
         {
             new PieData() { Quarter = "Q1", Sales = 8.2 },
-            new PieData() { Quarter = "Q2", Sales = 3.2 },
-            new PieData() { Quarter = "Q3", Sales = 1.4 },
-            new PieData() { Quarter = "Q4", Sales = 1.2 },
-            new PieData() { Quarter = "Special", Sales = 0.8 } // This would appear in secondary chart
+            new PieData() { Quarter = "Q2", Sales = 9.6 },
+            new PieData() { Quarter = "Q3", Sales = 11.3 },
+            new PieData() { Quarter = "Q4", Sales = 13.5 },
+            new PieData() { Quarter = "Online Promo", Sales = 1.4 },
+            new PieData() { Quarter = "Trade Shows", Sales = 0.9 },
+            new PieData() { Quarter = "Referrals", Sales = 0.6 },
+            new PieData() { Quarter = "Misc", Sales = 0.4 } // These small items appear in the secondary chart
         };
     }
   }

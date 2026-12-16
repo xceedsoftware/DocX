@@ -32,7 +32,6 @@ using System.ComponentModel;
 using Xceed.Drawing;
 
 
-
 namespace Xceed.Document.NET
 {
 
@@ -77,6 +76,9 @@ namespace Xceed.Document.NET
     static internal XNamespace cr = "http://schemas.microsoft.com/office/comments/2020/reactions";
     static internal XNamespace c15 = "http://schemas.microsoft.com/office/drawing/2012/chart";
 
+    static internal XNamespace asvg = "http://schemas.microsoft.com/office/drawing/2016/SVG/main";
+    static internal XNamespace a1611 = "http://schemas.microsoft.com/office/drawing/2016/11/main";
+
     #endregion
 
     #region Private Members    
@@ -87,13 +89,11 @@ namespace Xceed.Document.NET
     private static HashAlgorithmName m_hashAlgorithmName;
 
     private static double DefaultFontSize = 11d;
-    private static string DefaultFontFamily = "Calibri";
     private static string ModifiedByCoreProperty = "cp:lastModifiedBy";
 
     private int m_lastEditId = -1;
 
     private IList<Section> m_cachedSections;
-
 
     private static List<string> m_imageContentTypes = new List<string>
                                                     {
@@ -132,6 +132,8 @@ namespace Xceed.Document.NET
     internal PackagePart _numberingPart;
     internal PackagePart _fontTablePart;
     internal PackagePart _themePart;
+
+
     internal bool _isCopyingDocument = false;
 
     #region Internal variables defined foreach Document object
@@ -569,6 +571,10 @@ namespace Xceed.Document.NET
         this.Sections[ 0 ].DifferentFirstPage = value;
       }
     }
+
+
+
+
 
     public List<Image> Images
     {
@@ -1477,44 +1483,7 @@ namespace Xceed.Document.NET
       if( footnoteContent == null )
         return null;
 
-      var footnotes_package_uri = new Uri( "/word/footnotes.xml", UriKind.Relative );
-
-      if( !this.Document._package.PartExists( footnotes_package_uri ) )
-      {
-        var mainDocPart = HelperFunctions.GetMainDocumentPart( this.Document._package );
-        mainDocPart.CreateRelationship( footnotes_package_uri, TargetMode.Internal, "http://schemas.openxmlformats.org/officeDocument/2006/relationships/footnotes" );
-
-        // Create default footnotes in _footnotes.
-        this.Document._footnotes = XDocument.Parse
-           ( @"<?xml version=""1.0"" encoding=""UTF-8"" standalone=""yes""?>
-                  <w:footnotes xmlns:w=""http://schemas.openxmlformats.org/wordprocessingml/2006/main"">
-                    <w:footnote w:id=""-1"" w:type=""separator"">
-                      <w:p>
-                        <w:pPr>
-                          <w:spacing w:lineRule=""auto"" w:line=""240"" w:after=""0""/>
-                        </w:pPr>
-                        <w:r>
-                          <w:separator/>
-                        </w:r>
-                      </w:p>
-                    </w:footnote>
-                    <w:footnote w:id=""0"" w:type=""continuationSeparator"">
-                      <w:p>
-                        <w:pPr>
-                          <w:spacing w:lineRule=""auto"" w:line=""240"" w:after=""0""/>
-                        </w:pPr>
-                        <w:r>
-                          <w:continuationSeparator/>
-                        </w:r>
-                      </w:p>
-                    </w:footnote>
-                  </w:footnotes>"
-           );
-
-        // Create Footnotes package.
-        var footnotes_package = this.Document._package.CreatePart( footnotes_package_uri, "application/vnd.openxmlformats-officedocument.wordprocessingml.footnotes+xml", CompressionOption.Maximum );
-        this.Document._footnotesPart = footnotes_package;
-      }
+      this.CreateFootnotesPackage();
 
       var newFootnoteId = this.GetMaxId( this.Document._footnotes.Root.LastNode as XElement );
       if( newFootnoteId < 0 )
@@ -1560,44 +1529,7 @@ namespace Xceed.Document.NET
       if( endnoteContent == null )
         return null;
 
-      var endnotes_package_uri = new Uri( "/word/endnotes.xml", UriKind.Relative );
-
-      if( !this.Document._package.PartExists( endnotes_package_uri ) )
-      {
-        var mainDocPart = HelperFunctions.GetMainDocumentPart( this.Document._package );
-        mainDocPart.CreateRelationship( endnotes_package_uri, TargetMode.Internal, "http://schemas.openxmlformats.org/officeDocument/2006/relationships/endnotes" );
-
-        // Create default endnotes in _endnotes.
-        this.Document._endnotes = XDocument.Parse
-           ( @"<?xml version=""1.0"" encoding=""UTF-8"" standalone=""yes""?>
-                  <w:endnotes xmlns:w=""http://schemas.openxmlformats.org/wordprocessingml/2006/main"">
-                    <w:endnote w:id=""-1"" w:type=""separator"">
-                      <w:p>
-                        <w:pPr>
-                          <w:spacing w:lineRule=""auto"" w:line=""240"" w:after=""0""/>
-                        </w:pPr>
-                        <w:r>
-                          <w:separator/>
-                        </w:r>
-                      </w:p>
-                    </w:endnote>
-                    <w:endnote w:id=""0"" w:type=""continuationSeparator"">
-                      <w:p>
-                        <w:pPr>
-                          <w:spacing w:lineRule=""auto"" w:line=""240"" w:after=""0""/>
-                        </w:pPr>
-                        <w:r>
-                          <w:continuationSeparator/>
-                        </w:r>
-                      </w:p>
-                    </w:endnote>
-                  </w:endnotes>"
-           );
-
-        // Create Endnotes package.
-        var endnotes_package = this.Document._package.CreatePart( endnotes_package_uri, "application/vnd.openxmlformats-officedocument.wordprocessingml.endnotes+xml", CompressionOption.Maximum );
-        this.Document._endnotesPart = endnotes_package;
-      }
+      this.CreateEndnotesPackage();
 
       var newEndnoteId = this.GetMaxId( this.Document._endnotes.Root.LastNode as XElement );
       if( newEndnoteId < 0 )
@@ -1820,6 +1752,9 @@ namespace Xceed.Document.NET
         case ".jpg":
           contentType = "image/jpg";
           break;
+        case ".jpeg":
+          contentType = "image/jpeg";
+          break;
         case ".svg":
           contentType = "image/svg+xml";
           break;
@@ -1833,9 +1768,31 @@ namespace Xceed.Document.NET
 
     public Image AddImage( Stream stream, string contentType = "image/jpeg" )
     {
+      if( stream == null )
+      {
+        throw new ArgumentNullException( "stream" );
+      }
+
+      if( !stream.CanRead || !stream.CanSeek )
+      {
+        throw new ArgumentException( "The image stream must be readable and seekable.", "stream" );
+      }
+
       stream.Position = 0;
-      return AddImage( stream as object, contentType );
+
+      // The stream belongs to the caller and is left open.
+      return this.AddImage( stream as object, contentType, false );
     }
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -1888,7 +1845,9 @@ namespace Xceed.Document.NET
 
       // If this document does not contain a coreFilePropertyPart create one.)
       if( !_package.PartExists( new Uri( "/docProps/core.xml", UriKind.Relative ) ) )
+      {
         HelperFunctions.CreateCorePropertiesPart( this );
+      }
 
       XDocument corePropDoc;
       var corePropPart = _package.GetPart( new Uri( "/docProps/core.xml", UriKind.Relative ) );
@@ -1958,7 +1917,7 @@ namespace Xceed.Document.NET
             select int.Parse( d.Attribute( XName.Get( "pid" ) ).Value )
         );
 
-        int pid = pids.Any() ? pids.Max() : 0;
+        int pid = pids.Any() ? pids.Max() : 1;
 
         foreach( var cp in customProperties )
         {
@@ -2237,6 +2196,11 @@ namespace Xceed.Document.NET
       return toc;
     }
 
+
+
+
+
+
     public virtual Document Copy()
     {
       return null;
@@ -2403,6 +2367,24 @@ namespace Xceed.Document.NET
         }
       }
     }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -2855,11 +2837,20 @@ namespace Xceed.Document.NET
 
     internal Image AddImage( object o, string contentType = "image/jpeg" )
     {
+      // A stream opened from a file path is owned here. A stream supplied by a caller is not.
+      return this.AddImage( o, contentType, ( o is string ) );
+    }
+
+    internal Image AddImage( object o, string contentType, bool ownsStream )
+    {
       // Open a Stream to the new image being added.
       Stream newImageStream;
 
       if( contentType == "image/svg+xml" )
       {
+
+
+
         throw new NotSupportedException( "SVG images are not supported in the OpenSource version." );
       }
       else
@@ -2867,7 +2858,7 @@ namespace Xceed.Document.NET
         newImageStream = ( o is string ) ? new FileStream( o as string, FileMode.Open, FileAccess.Read ) : o as Stream;
       }
 
-      using( newImageStream )
+      try
       {
 
         //all document's parts, including image parts.
@@ -2953,8 +2944,15 @@ namespace Xceed.Document.NET
         //  }
         //}
 
+        // CreatePart sometimes reports an unusable content type as an RFC 2616 token error, which says nothing useful.
+        var separatorIndex = string.IsNullOrEmpty( contentType ) ? -1 : contentType.LastIndexOf( "/" );
+        if( ( separatorIndex <= 0 ) || ( separatorIndex == contentType.Length - 1 ) )
+        {
+          throw new ArgumentException( "\"" + contentType + "\" is not a usable image content type. It must be of the form \"image/png\".", "contentType" );
+        }
+
         var imgPartUriPath = string.Empty;
-        var extension = contentType.Substring( contentType.LastIndexOf( "/" ) + 1 );
+        var extension = contentType.Substring( separatorIndex + 1 );
         do
         {
           // Create a new image part.
@@ -2976,11 +2974,24 @@ namespace Xceed.Document.NET
         // Open a Stream to the newly created Image part.
         using( Stream stream = new PackagePartStream( img.GetStream( FileMode.Create, FileAccess.Write ) ) )
         {
+          // Earlier format detection may have advanced the stream, so start from the beginning.
+          if( newImageStream.CanSeek )
+          {
+            newImageStream.Position = 0;
+          }
+
           // Using the Stream to the real image, copy this streams data into the newly create Image part.
           HelperFunctions.CopyStream( newImageStream, stream, bufferSize: 4096 );
         }// Close the Stream to the new image part.
 
         return new Image( this, rel );
+      }
+      finally
+      {
+        if( ownsStream && ( newImageStream != null ) )
+        {
+          newImageStream.Dispose();
+        }
       }
     }
 
@@ -3117,14 +3128,32 @@ namespace Xceed.Document.NET
       foreach( var section in document.Sections )
       {
         // Headers
-        if( section.Headers.First != null ) documents.Add( section.Headers.First.Xml );
-        if( section.Headers.Odd != null ) documents.Add( section.Headers.Odd.Xml );
-        if( section.Headers.Even != null ) documents.Add( section.Headers.Even.Xml );
+        if( section.Headers.First != null )
+        {
+          documents.Add( section.Headers.First.Xml );
+        }
+        if( section.Headers.Odd != null )
+        {
+          documents.Add( section.Headers.Odd.Xml );
+        }
+        if( section.Headers.Even != null )
+        {
+          documents.Add( section.Headers.Even.Xml );
+        }
 
         // Footers
-        if( section.Footers.First != null ) documents.Add( section.Footers.First.Xml );
-        if( section.Footers.Odd != null ) documents.Add( section.Footers.Odd.Xml );
-        if( section.Footers.Even != null ) documents.Add( section.Footers.Even.Xml );
+        if( section.Footers.First != null )
+        {
+          documents.Add( section.Footers.First.Xml );
+        }
+        if( section.Footers.Odd != null )
+        {
+          documents.Add( section.Footers.Odd.Xml );
+        }
+        if( section.Footers.Even != null )
+        {
+          documents.Add( section.Footers.Even.Xml );
+        }
       }
 
       // Pre-compute match value
@@ -3187,7 +3216,10 @@ namespace Xceed.Document.NET
                 e.RemoveNodes();
 
                 var t = new XElement( wT, customPropertyValue );
-                if( rPr != null ) t.AddFirst( rPr );
+                if( rPr != null )
+                {
+                  t.AddFirst( rPr );
+                }
                 Xceed.Document.NET.Text.PreserveSpace( t );
                 e.Add( new XElement( wR, firstRun.Attributes(), firstRun.Element( wRPr ), t ) );
               }
@@ -3266,7 +3298,9 @@ namespace Xceed.Document.NET
 
       // Create the /word/styles.xml if it doesn't already exist
       if( !_package.PartExists( fileUri ) )
+      {
         HelperFunctions.AddDefaultStylesXml( _package );
+      }
 
       // Load the xml into memory.
       XDocument stylesDoc;
@@ -3311,6 +3345,76 @@ namespace Xceed.Document.NET
       }
 
       return stylesDoc;
+    }
+
+    internal void AddDefaultListHeadings()
+    {
+      var fileUri = new Uri( "/word/styles.xml", UriKind.Relative );
+      var xStyles = this._styles.Descendants( w + "style" );
+      var heading1 = xStyles.FirstOrDefault( s => (string)s.Attribute( w + "styleId" ) == "Heading1" );
+
+      if( heading1 != null )
+      {
+        XElement pRp = CreatepRpElement( null, "1", "360", "80", "0" );
+        XElement rPr = CreaterPrElement( "40" );
+
+        heading1.Descendants( Document.w + "pPr" ).FirstOrDefault()?.Remove();
+        heading1.Descendants( Document.w + "rPr" ).FirstOrDefault()?.Remove();
+        heading1.Add( rPr );
+
+        XElement headinCharStyleg = null;
+
+        if( xStyles.FirstOrDefault( s => (string)s.Attribute( w + "styleId" ) == "Heading1Char" ) == null )
+        {
+          headinCharStyleg = new XElement( heading1 );
+
+          headinCharStyleg.SetAttributeValue( Document.w + "type", "character" );
+          headinCharStyleg.SetAttributeValue( Document.w + "styleId", "Heading1Char" );
+          headinCharStyleg.SetAttributeValue( Document.w + "customStyle", "1" );
+
+          headinCharStyleg.Descendants( w + "link" ).FirstOrDefault()?.SetAttributeValue( w + "val", "Heading1" );
+          headinCharStyleg.Descendants( w + "basedOn" ).FirstOrDefault()?.SetAttributeValue( w + "val", "DefaultParagraphFont" );
+          headinCharStyleg.Descendants( w + "name" ).FirstOrDefault()?.SetAttributeValue( w + "val", "Heading 1 Char" );
+          headinCharStyleg.Descendants( w + "next" ).FirstOrDefault()?.Remove();
+          headinCharStyleg.Descendants( w + "qFormat" ).FirstOrDefault()?.Remove();
+        }
+
+        heading1.Add( pRp );
+
+        if( headinCharStyleg != null )
+        {
+          heading1.AddAfterSelf( headinCharStyleg );
+        }
+        heading1.Descendants( Document.w + "numPr" ).FirstOrDefault()?.Remove();
+      }
+
+      var heading2 = xStyles.Descendants( w + "style" ).FirstOrDefault( s => (string)s.Attribute( w + "styleId" ) == "Heading2" );
+
+      if( heading2 != null )
+      {
+        XElement pRp = this.CreatepRpElement( "1", "1", "160", "80", "1" );
+        XElement rPr = CreaterPrElement( "32" );
+
+        heading2.Descendants( Document.w + "pPr" ).FirstOrDefault()?.Remove();
+        heading2.Descendants( Document.w + "rPr" ).FirstOrDefault()?.Remove();
+
+        heading2.Add( pRp );
+        heading2.Add( rPr );
+      }
+
+      var heading3 = xStyles.Descendants( w + "style" ).FirstOrDefault( s => (string)s.Attribute( w + "styleId" ) == "Heading3" );
+
+      if( heading3 != null )
+      {
+        XElement pRp = this.CreatepRpElement( "2", "1", "160", "80", "2" );
+        XElement rPr = CreaterPrElement( "28" );
+
+        heading2.Descendants( Document.w + "pPr" ).FirstOrDefault()?.Remove();
+        heading2.Descendants( Document.w + "rPr" ).FirstOrDefault()?.Remove();
+
+        heading2.Add( pRp );
+        heading2.Add( rPr );
+      }
     }
 
     internal XElement GetDocDefaults()
@@ -3750,6 +3854,135 @@ namespace Xceed.Document.NET
 
 
 
+
+
+
+    private XElement CreatepRpElement( string ilvl, string numId, string spacingBefore, string spacingAfter, string outlineLvl )
+    {
+      return new XElement( w + "pPr",
+               new XElement( w + "keepNext" ),
+               new XElement( w + "keepLines" ),
+
+               new XElement( w + "numPr",
+                  ilvl == null ? null : new XElement( w + "ilvl", new XAttribute( w + "val", ilvl ) ),
+                   new XElement( w + "numId", new XAttribute( w + "val", numId ) )
+               ),
+
+               new XElement( w + "spacing",
+                   new XAttribute( w + "before", spacingBefore ),
+                   new XAttribute( w + "after", spacingAfter ) ),
+
+               new XElement( w + "outlineLvl",
+                   new XAttribute( w + "val", outlineLvl ) ) );
+    }
+
+    private XElement CreaterPrElement( string size )
+    {
+      return new XElement( w + "rPr",
+                new XElement( w + "rFonts",
+                    new XAttribute( w + "asciiTheme", "majorHAnsi" ),
+                    new XAttribute( w + "eastAsiaTheme", "majorEastAsia" ),
+                    new XAttribute( w + "hAnsiTheme", "majorHAnsi" ),
+                    new XAttribute( w + "cstheme", "majorBidi" ) ),
+
+                new XElement( w + "color",
+                    new XAttribute( w + "val", "0F4761" ),
+                    new XAttribute( w + "themeColor", "accent1" ),
+                    new XAttribute( w + "themeShade", "BF" ) ),
+
+                new XElement( w + "sz",
+                    new XAttribute( w + "val", size ) ),
+
+                new XElement( w + "szCs",
+                    new XAttribute( w + "val", size ) ) );
+    }
+
+    private void CreateFootnotesPackage()
+    {
+      Uri footnotes_package_uri = new Uri( "/word/footnotes.xml", UriKind.Relative );
+
+      if( !this.Document._package.PartExists( footnotes_package_uri ) )
+      {
+        var mainDocPart = HelperFunctions.GetMainDocumentPart( this.Document._package );
+
+        mainDocPart.CreateRelationship( footnotes_package_uri, TargetMode.Internal, "http://schemas.openxmlformats.org/officeDocument/2006/relationships/footnotes" );
+
+        // Create default footnotes in _footnotes.
+        this.Document._footnotes = XDocument.Parse
+           ( @"<?xml version=""1.0"" encoding=""UTF-8"" standalone=""yes""?>
+                  <w:footnotes xmlns:w=""http://schemas.openxmlformats.org/wordprocessingml/2006/main"">
+                    <w:footnote w:id=""-1"" w:type=""separator"">
+                      <w:p>
+                        <w:pPr>
+                          <w:spacing w:lineRule=""auto"" w:line=""240"" w:after=""0""/>
+                        </w:pPr>
+                        <w:r>
+                          <w:separator/>
+                        </w:r>
+                      </w:p>
+                    </w:footnote>
+                    <w:footnote w:id=""0"" w:type=""continuationSeparator"">
+                      <w:p>
+                        <w:pPr>
+                          <w:spacing w:lineRule=""auto"" w:line=""240"" w:after=""0""/>
+                        </w:pPr>
+                        <w:r>
+                          <w:continuationSeparator/>
+                        </w:r>
+                      </w:p>
+                    </w:footnote>
+                  </w:footnotes>"
+           );
+
+        // Create Footnotes package.
+        var footnotes_package = this.Document._package.CreatePart( footnotes_package_uri, "application/vnd.openxmlformats-officedocument.wordprocessingml.footnotes+xml", CompressionOption.Maximum );
+        this.Document._footnotesPart = footnotes_package;
+      }
+    }
+
+    private void CreateEndnotesPackage()
+    {
+      var endnotes_package_uri = new Uri( "/word/endnotes.xml", UriKind.Relative );
+
+      if( !this.Document._package.PartExists( endnotes_package_uri ) )
+      {
+        var mainDocPart = HelperFunctions.GetMainDocumentPart( this.Document._package );
+        mainDocPart.CreateRelationship( endnotes_package_uri, TargetMode.Internal, "http://schemas.openxmlformats.org/officeDocument/2006/relationships/endnotes" );
+
+        // Create default endnotes in _endnotes.
+        this.Document._endnotes = XDocument.Parse
+           ( @"<?xml version=""1.0"" encoding=""UTF-8"" standalone=""yes""?>
+                  <w:endnotes xmlns:w=""http://schemas.openxmlformats.org/wordprocessingml/2006/main"">
+                    <w:endnote w:id=""-1"" w:type=""separator"">
+                      <w:p>
+                        <w:pPr>
+                          <w:spacing w:lineRule=""auto"" w:line=""240"" w:after=""0""/>
+                        </w:pPr>
+                        <w:r>
+                          <w:separator/>
+                        </w:r>
+                      </w:p>
+                    </w:endnote>
+                    <w:endnote w:id=""0"" w:type=""continuationSeparator"">
+                      <w:p>
+                        <w:pPr>
+                          <w:spacing w:lineRule=""auto"" w:line=""240"" w:after=""0""/>
+                        </w:pPr>
+                        <w:r>
+                          <w:continuationSeparator/>
+                        </w:r>
+                      </w:p>
+                    </w:endnote>
+                  </w:endnotes>"
+           );
+
+        // Create Endnotes package.
+        var endnotes_package = this.Document._package.CreatePart( endnotes_package_uri, "application/vnd.openxmlformats-officedocument.wordprocessingml.endnotes+xml", CompressionOption.Maximum );
+        this.Document._endnotesPart = endnotes_package;
+      }
+    }
+
+
     private void MergeDocumentsPackages( Document remote_document, MergingMode mergingMode, out XDocument remote_mainDoc, out XElement remote_body, out XElement local_body, out PackagePartCollection ppc )
     {
       // We don't want to affect the original XDocument, so create a new one from the old one.
@@ -3914,7 +4147,9 @@ namespace Xceed.Document.NET
         {
           var attribute = reference.Attribute( XName.Get( "id", r.NamespaceName ) );
           if( attribute != null && attribute.Value == oldRelationshipID )
+          {
             attribute.SetValue( newRelationshipID );
+          }
         }
       }
 
@@ -4002,6 +4237,120 @@ namespace Xceed.Document.NET
       }
     }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     private void DeleteHeadersOrFooters( bool isHeader, bool deleteReferences = true )
     {
       var reference = isHeader ? "header" : "footer";
@@ -4026,7 +4375,9 @@ namespace Xceed.Document.NET
 
       // Check to see if the document actually contains the Part.
       if( !header_uri.OriginalString.StartsWith( "/word/" ) )
+      {
         header_uri = new Uri( "/word/" + header_uri.OriginalString, UriKind.Relative );
+      }
 
       if( package.PartExists( header_uri ) )
       {
@@ -5391,7 +5742,7 @@ namespace Xceed.Document.NET
       }
     }
 
-    private void InsertChart( BaseChart chart, Paragraph paragraph, float width = 432f, float height = 252f )
+    private Paragraph InsertChart( BaseChart chart, Paragraph paragraph, float width = 432f, float height = 252f )
     {
       var p = this.CreateChartElement( chart, paragraph, width, height );
       p.Xml.Add( chart.Xml );
@@ -5406,6 +5757,7 @@ namespace Xceed.Document.NET
 
       // Set its value to a unique id.
       docPr.SetAttributeValue( "id", this.Document.GetNextFreeDocPrId().ToString() );
+      return p;
     }
 
     private void UpdateNoteXmlFromContent( XElement noteXml, Paragraph noteParagraph, object footnoteContent, Formatting formatting )
@@ -5715,5 +6067,228 @@ namespace Xceed.Document.NET
     }
 
     #endregion
+  }
+
+  internal static class ChartHelper
+  {
+    // Relationship namespaces
+    internal static string RelChartColorStyle = "http://schemas.microsoft.com/office/2011/relationships/chartColorStyle";
+    internal static string RelChartStyle = "http://schemas.microsoft.com/office/2011/relationships/chartStyle";
+    internal static string RelPackage = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/package";
+    internal static string RelOleObject = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/oleObject";
+
+    // URI resolution
+    internal static Uri ResolvePackageUri( Uri basePart, string relTarget )
+    {
+      if( relTarget.StartsWith( "/" ) )
+      {
+        return new Uri( relTarget, UriKind.Relative );
+      }
+
+      var baseStr = basePart.OriginalString;
+      var baseFolder = baseStr.Substring( 0, baseStr.LastIndexOf( '/' ) + 1 );
+
+      while( relTarget.StartsWith( "../" ) )
+      {
+        relTarget = relTarget.Substring( 3 );
+        baseFolder = baseFolder.TrimEnd( '/' );
+        int up = baseFolder.LastIndexOf( '/' );
+        baseFolder = ( up >= 0 ) ? baseFolder.Substring( 0, up + 1 ) : "/";
+      }
+
+      return new Uri( baseFolder + relTarget, UriKind.Relative );
+    }
+
+    internal static Uri MakeRelativeTarget( Uri fromPart, Uri toAbsUri )
+    {
+      if( fromPart != null && toAbsUri != null )
+      {
+        var fromPath = fromPart.OriginalString;
+        var toPath = toAbsUri.OriginalString;
+
+        if( !string.IsNullOrEmpty( fromPath ) && !string.IsNullOrEmpty( toPath ) )
+        {
+          // Find the last slash to separate directory and file
+          int lastSlashFrom = fromPath.LastIndexOf( '/' );
+          int lastSlashTo = toPath.LastIndexOf( '/' );
+
+          // If no slash is found, treat the whole string as the file name 
+          // and the directory as empty.
+          string fromDir = lastSlashFrom >= 0 ? fromPath.Substring( 0, lastSlashFrom + 1 ) : "";
+          string toDir = lastSlashTo >= 0 ? toPath.Substring( 0, lastSlashTo + 1 ) : "";
+          string toFile = lastSlashTo >= 0 ? toPath.Substring( lastSlashTo + 1 ) : toPath;
+
+          // Same folder - just the file name
+          if( string.Equals( fromDir, toDir, StringComparison.OrdinalIgnoreCase ) )
+          {
+            return new Uri( toFile, UriKind.Relative );
+          }
+
+          var fromSegs = fromDir.Split( new[] { '/' }, StringSplitOptions.RemoveEmptyEntries );
+          var toSegs = toDir.Split( new[] { '/' }, StringSplitOptions.RemoveEmptyEntries );
+
+          int common = 0;
+
+          while( common < fromSegs.Length && common < toSegs.Length && string.Equals( fromSegs[ common ], toSegs[ common ], StringComparison.OrdinalIgnoreCase ) )
+          {
+            common++;
+          }
+
+          var sb = new StringBuilder();
+
+          // Add "backtrack" segments
+          for( int i = common; i < fromSegs.Length; i++ )
+          {
+            sb.Append( "../" );
+          }
+
+          // 5. Add remaining path segments
+          for( int i = common; i < toSegs.Length; i++ )
+          {
+            sb.Append( toSegs[ i ] );
+            sb.Append( '/' );
+          }
+
+          sb.Append( toFile );
+
+          return new Uri( sb.ToString(), UriKind.Relative );
+        }
+      }
+
+      return null;
+    }
+
+
+    // Sequential numbering
+    internal static int GetNextFreeNumber( Package package, string prefix, string suffix )
+    {
+      int max = 0;
+      foreach( var part in package.GetParts() )
+      {
+        var uri = part.Uri.OriginalString;
+
+        // Check if the URI is long enough to contain both prefix and suffix without overlapping (avoids negative length in Substring)
+        if( uri.Length >= ( prefix.Length + suffix.Length ) && uri.StartsWith( prefix, StringComparison.OrdinalIgnoreCase ) && uri.EndsWith( suffix, StringComparison.OrdinalIgnoreCase ) )
+        {
+          var numStr = uri.Substring( prefix.Length, uri.Length - prefix.Length - suffix.Length );
+          if( int.TryParse( numStr, out int num ) && num > max )
+          {
+            max = num;
+          }
+        }
+      }
+      return max + 1;
+    }
+
+    internal static int GetNextFreeWorksheetIndex( Package pkg )
+    {
+      const string prefix = "/word/embeddings/Microsoft_Excel_Worksheet";
+      const string suffix = ".xlsx";
+      int max = -1;                       // -1 = nothing found yet
+
+      foreach( var part in pkg.GetParts() )
+      {
+        var uri = part.Uri.OriginalString;
+        if( !uri.StartsWith( prefix, StringComparison.OrdinalIgnoreCase ) || !uri.EndsWith( suffix, StringComparison.OrdinalIgnoreCase ) )
+          continue;
+
+        var numStr = uri.Substring( prefix.Length, uri.Length - prefix.Length - suffix.Length );
+
+        if( string.IsNullOrEmpty( numStr ) )
+        {
+          // The unnumbered base file → treat as index 0
+          if( 0 > max ) max = 0;
+        }
+        else if( int.TryParse( numStr, out int num ) && num > max )
+        {
+          max = num;
+        }
+      }
+      return max + 1;
+    }
+
+    internal static Uri MakeWorksheetUri( int index )
+    {
+      string name = index == 0 ? "Microsoft_Excel_Worksheet" : $"Microsoft_Excel_Worksheet{index}";
+      return new Uri( $"/word/embeddings/{name}.xlsx", UriKind.Relative );
+    }
+
+    // Sub-part copying
+    internal static void CopyChartSubParts( Package hostPkg, Document sourceDoc, PackagePart sourceChartPart, PackagePart newChartPart )
+    {
+      foreach( var rel in sourceChartPart.GetRelationships() )
+      {
+        // Resolve the source sub-part URI 
+        var sourceSubUri = ResolvePackageUri( sourceChartPart.Uri, rel.TargetUri.OriginalString );
+
+        if( sourceDoc._package.PartExists( sourceSubUri ) )
+        {
+          var sourceSubPart = sourceDoc._package.GetPart( sourceSubUri );
+
+          //  Determine the new URI based on relationship type 
+          Uri newSubUri;
+          string relType = rel.RelationshipType;
+
+          if( string.Equals( relType, ChartHelper.RelChartColorStyle, StringComparison.OrdinalIgnoreCase ) )
+          {
+            int n = ChartHelper.GetNextFreeNumber( hostPkg, "/word/charts/colors", ".xml" );
+            newSubUri = new Uri( $"/word/charts/colors{n}.xml", UriKind.Relative );
+          }
+          else if( string.Equals( relType, ChartHelper.RelChartStyle, StringComparison.OrdinalIgnoreCase ) )
+          {
+            int n = ChartHelper.GetNextFreeNumber( hostPkg, "/word/charts/style", ".xml" );
+            newSubUri = new Uri( $"/word/charts/style{n}.xml", UriKind.Relative );
+          }
+          else if( string.Equals( relType, ChartHelper.RelPackage, StringComparison.OrdinalIgnoreCase ) || string.Equals( relType, RelOleObject, StringComparison.OrdinalIgnoreCase ) )
+          {
+            int idx = ChartHelper.GetNextFreeWorksheetIndex( hostPkg );
+            newSubUri = ChartHelper.MakeWorksheetUri( idx );
+          }
+          else
+          {
+            // Generic fallback for any other relationship type
+            // Strip trailing digits from the source filename to discover
+            // the naming pattern, then allocate the next free number.
+            var srcPath = sourceSubUri.OriginalString;
+            int lastSlash = srcPath.LastIndexOf( '/' );
+            var folder = srcPath.Substring( 0, lastSlash + 1 );
+            var fileName = srcPath.Substring( lastSlash + 1 );
+            int dotPos = fileName.LastIndexOf( '.' );
+
+            if( dotPos < 0 )
+              continue;   // Unknown binary blob — skip
+
+            string baseName = fileName.Substring( 0, dotPos );
+            string ext = fileName.Substring( dotPos );
+
+            // Find where the trailing digits start
+            int digitStart = baseName.Length;
+            while( digitStart > 0 && char.IsDigit( baseName[ digitStart - 1 ] ) )
+              digitStart--;
+
+            string namePrefix = baseName.Substring( 0, digitStart );
+            int n = ChartHelper.GetNextFreeNumber( hostPkg, folder + namePrefix, ext );
+            newSubUri = new Uri( $"{folder}{namePrefix}{n}{ext}", UriKind.Relative );
+          }
+
+          // Safety guard
+          if( !hostPkg.PartExists( newSubUri ) )
+          {
+            // Create host part and copy stream 
+            var newSubPart = hostPkg.CreatePart( newSubUri, sourceSubPart.ContentType, CompressionOption.Normal );
+
+            using( var src = sourceSubPart.GetStream() )
+            using( var dst = new PackagePartStream( newSubPart.GetStream( FileMode.Create ) ) )
+            {
+              HelperFunctions.CopyStream( src, dst );
+            }
+
+            // Create relationship, preserving the original rId 
+            var relTarget = ChartHelper.MakeRelativeTarget( newChartPart.Uri, newSubUri );
+            newChartPart.CreateRelationship( relTarget, rel.TargetMode, rel.RelationshipType, rel.Id );
+          }
+        }
+      }
+    }
   }
 }

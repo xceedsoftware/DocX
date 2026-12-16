@@ -138,7 +138,7 @@ namespace Xceed.Words.NET.Examples
         var picture = image.CreatePicture( 75f, 75f );
         var p = document.InsertParagraph( "This is the first paragraph. " );
         p.AppendPicture( picture );
-        p.AppendLine("It contains an image added from disk.");
+        p.AppendLine( "It contains an image added from disk." );
         p.SpacingAfter( 50 );
 
         // Add a second paragraph containing no image. 

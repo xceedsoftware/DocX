@@ -70,6 +70,7 @@ namespace Xceed.Drawing
     private readonly System.Drawing.Font m_font;
     private static System.Drawing.Graphics Graphics;
 #endif
+    private readonly string m_fontPath;
 
     #endregion
 
@@ -122,6 +123,7 @@ namespace Xceed.Drawing
 #if NET5
       var typeface = SKTypeface.FromFile( fontPath );
       m_font = new SKFont( typeface, fontSize );
+      m_fontPath = fontPath;
 #else
       var systemFontStyle = System.Drawing.FontStyle.Regular;
       if( ( fontStyle & FontStyle.Bold ) == FontStyle.Bold )
@@ -149,6 +151,7 @@ namespace Xceed.Drawing
       }
 
       m_font = new System.Drawing.Font( m_fontCollection.Families[ 0 ], System.Convert.ToSingle( fontSize ), systemFontStyle, GraphicsUnit.Pixel );
+      m_fontPath = fontPath;
 #endif
     }
 
@@ -156,6 +159,18 @@ namespace Xceed.Drawing
     #endregion
 
     #region Properties
+
+    #region FontPath
+
+    public string FontPath
+    {
+      get
+      {
+        return m_fontPath;
+      }
+    }
+
+    #endregion
 
     #region Name
 
@@ -366,13 +381,13 @@ namespace Xceed.Drawing
 			IntPtr hFont = font.Value.ToHfont();
 			IntPtr oldObj = SelectObject(hDC, hFont);
 
-			imageSize = (int)GetFontData(hDC, 0, 0, null, 0);
-
-			if (imageSize > 0)
-			{
-				image = new byte[imageSize];
-				GetFontData(hDC, 0, 0, image, imageSize);
-			}
+      var fontDataSize = GetFontData( hDC, 0, 0, null, 0 ).ToInt64();
+      if( ( fontDataSize > 0 ) && ( fontDataSize <= int.MaxValue ) )
+      {
+        imageSize = (int)fontDataSize;
+        image = new byte[ imageSize ];
+        GetFontData( hDC, 0, 0, image, imageSize );
+      }
 			else
 			{
 				image = null;

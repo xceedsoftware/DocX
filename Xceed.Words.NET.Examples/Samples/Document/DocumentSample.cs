@@ -101,6 +101,16 @@ namespace Xceed.Words.NET.Examples
       // This option is available when you buy Xceed Words for .NET from https://xceed.com/xceed-words-for-net/.
     }
 
+    public static void ReplaceTextAcrossParagraphs()
+    {
+
+
+
+      // This option is available when you buy Xceed Words for .NET from
+      // https://xceed.com/xceed-words-for-net/.
+    }
+
+
     public static void ReplaceTextWithObjects()
     {
       Console.WriteLine( "\tReplaceTextWithObjects()" );
@@ -224,6 +234,28 @@ namespace Xceed.Words.NET.Examples
       // This option is available when you buy Xceed Words for .NET from https://xceed.com/xceed-words-for-net/.
     }
 
+
+    public static void InsertParagraphsFromOtherDoc()
+    {
+
+
+
+
+      // This option is available when you buy Xceed Words for .NET from https://xceed.com/xceed-words-for-net/.
+    }
+
+    public static void InsertContentsFromOtherDocument()
+    {
+
+
+
+
+
+
+
+      // This option is available when you buy Xceed Words for .NET from https://xceed.com/xceed-words-for-net/.
+    }
+
     public static void LoadDocumentWithFilename()
     {
       using( var doc = DocX.Load( DocumentSample.DocumentSampleResourcesDirectory + @"First.docx" ) )
@@ -340,6 +372,30 @@ namespace Xceed.Words.NET.Examples
  	      // This option is available when you buy Xceed Words for .NET from https://xceed.com/xceed-words-for-net/.
     }
 
+    public static void MergeDocumentsWithTableOfContents()
+    {
+
+
+
+
+
+
+
+
+
+
+      // This option is available when you buy Xceed Words for .NET from https://xceed.com/xceed-words-for-net/.
+    }
+
+    public static void EnableTrackChanges()
+    {
+
+
+
+
+      // This option is available when you buy Xceed Words for .NET from https://xceed.com/xceed-words-for-net/.
+    }
+
     #endregion
 
     #region Private Methods
@@ -351,6 +407,27 @@ namespace Xceed.Words.NET.Examples
         return _replacePatterns[ findStr ];
       }
       return findStr;
+    }
+
+    // Creates a simple source document with a few Heading2 paragraphs (collected by the TOC \o switch as sub-entries).
+    private static string CreateSourceDocument( string path, string[] subHeadings )
+    {
+      using( var doc = DocX.Create( path ) )
+      {
+        doc.InsertParagraph( "This document contributes a section to the merged output." ).SpacingAfter( 20d );
+
+        foreach( var heading in subHeadings )
+        {
+          var headingParagraph = doc.InsertParagraph( heading );
+          headingParagraph.StyleId = "Heading2";
+
+          doc.InsertParagraph( "Content for " + heading + "." ).SpacingAfter( 15d );
+        }
+
+        doc.Save();
+      }
+
+      return path;
     }
 
     #endregion
