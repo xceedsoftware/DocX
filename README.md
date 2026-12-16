@@ -40,7 +40,7 @@ Currently, the differences between DocX and Xceed Words for .NET, is that Xceed 
 * Add Comments to a document
 * Load a txt document or Save to a txt document
 * Insert or replace content with HTML
-* Mor eflexibility in chart modifications
+* More flexibility in chart modifications
 
 ## What else do I need?
 
